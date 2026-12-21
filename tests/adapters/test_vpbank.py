@@ -20,6 +20,7 @@ from pipeline.records import SavingsRateRecord
 from tests.adapters.conftest import FIXTURES, fixture_bytes
 
 OCR = json.loads((FIXTURES / "vpbank" / "savings_2026-10-26.ocr.json").read_text())
+OCR_1114 = json.loads((FIXTURES / "vpbank" / "savings_2026-11-14.ocr.json").read_text())
 LISTING = fixture_bytes("vpbank", "document_list_2026-10-26.json")
 END, UPFRONT = InterestPayment.END, InterestPayment.UPFRONT
 STANDARD = "Tiết kiệm thường/Tiền gửi có kỳ hạn lĩnh lãi cuối kỳ"
@@ -161,14 +162,33 @@ def test_not_a_pdf_raises() -> None:
         extract_grids(b"<html/>")
 
 
+def test_sheet_with_offset_header_rules() -> None:
+    """2026-11-14 sheet: the header row's vertical rules sit a few points off the data rows
+    (sliver columns in the header only). Columns follow the data rows, so it still reads."""
+    parsed: list[SavingsRateRecord] = records_from_grids(OCR_1114)  # type: ignore[assignment]
+    assert len(parsed) == 206
+    got = {
+        (r.product_name, r.channel, r.term_months, r.term_days, r.min_amount_vnd): r.rate_pct
+        for r in parsed
+    }
+    assert {r.effective_from for r in parsed} == {dt.date(2026, 11, 14)}
+    assert got[(STANDARD, Channel.COUNTER, 5, 0, 0)] == Decimal("4.65")
+    assert got[(STANDARD, Channel.COUNTER, 6, 0, 0)] == Decimal("6.30")
+    assert got[(STANDARD, Channel.COUNTER, 0, 7, 0)] == Decimal("0.40")
+    assert got[(STANDARD, Channel.ONLINE, 15, 0, 0)] == Decimal("7.10")
+    assert got[(PREPAID, Channel.COUNTER, 36, 0, 0)] == Decimal("4.94")
+
+
 @pytest.mark.ocr
 @pytest.mark.skipif(shutil.which("tesseract") is None, reason="Tesseract not installed")
-def test_live_ocr_matches_recording() -> None:
+@pytest.mark.parametrize("day", ["2026-10-26", "2026-11-14"])
+def test_live_ocr_matches_recording(day: str) -> None:
     """Real OCR must reproduce the recorded rates exactly (headers may vary by version)."""
-    live = extract_grids(fixture_bytes("vpbank", "savings_2026-10-26.pdf"))
-    assert live["effective"] == OCR["effective"]
-    for got, want in zip(live["tables"], OCR["tables"], strict=True):
+    recorded = json.loads((FIXTURES / "vpbank" / f"savings_{day}.ocr.json").read_text())
+    live = extract_grids(fixture_bytes("vpbank", f"savings_{day}.pdf"))
+    assert live["effective"] == recorded["effective"]
+    for got, want in zip(live["tables"], recorded["tables"], strict=True):
         assert got["values"] == want["values"]
         assert got["labels"] == want["labels"]
         assert got["weeks"] == want["weeks"]
-    assert records_from_grids(live) == records_from_grids(OCR)
+    assert records_from_grids(live) == records_from_grids(recorded)

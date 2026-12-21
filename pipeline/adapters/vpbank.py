@@ -132,16 +132,39 @@ def _inside(char: dict[str, Any], box: tuple[float, float, float, float]) -> boo
 
 
 def _grid(page: Any, table: Any) -> dict[str, Any]:
+    """Columns come from the data rows, not the header row: since 2026-11-14 the green
+    header row has vertical rules a few points off the data rows, which makes pdfplumber
+    add 6-8 pt sliver columns that exist in the header only (merged cells below)."""
     rows = table.rows
+    data = rows[1:]
+    width = len(rows[0].cells)
+    # A term column has a cell in every data row; the '1-3 tuần' column is one cell merged
+    # down all amount tiers, so only the first data row has it.
+    terms = [j for j in range(1, width) if all(r.cells[j] is not None for r in data)]
+    merged = [
+        j for j in range(1, width) if data and data[0].cells[j] is not None and j not in terms
+    ]
+    header_cells = [c for c in rows[0].cells[1:] if c is not None]
     return {
-        "headers": [_read_cell(page, cell, "0123456789T-") for cell in rows[0].cells[2:]],
-        "labels": [_read_cell(page, row.cells[0], "0123456789<-") for row in rows[1:]],
-        "weeks": _read_cell(page, rows[1].cells[1]) if len(rows) > 1 else None,
-        "values": [[_read_cell(page, cell) for cell in row.cells[2:]] for row in rows[1:]],
-        "images_per_cell": [
-            [len(image_boxes(page, c)) if c else 0 for c in row.cells[2:]] for row in rows[1:]
+        "headers": [
+            _read_cell(page, _overlapping(header_cells, data[0].cells[j]), "0123456789T-")
+            for j in terms
         ],
+        "labels": [_read_cell(page, row.cells[0], "0123456789<-") for row in data],
+        "weeks": _read_cell(page, data[0].cells[merged[0]]) if merged else None,
+        "values": [[_read_cell(page, row.cells[j]) for j in terms] for row in data],
+        "images_per_cell": [[len(image_boxes(page, row.cells[j])) for j in terms] for row in data],
     }
+
+
+def _overlapping(cells: list[Any], target: Any) -> Any:
+    """The header cell that shares the most horizontal extent with a data cell."""
+
+    def overlap(c: Any) -> float:
+        return float(min(c[2], target[2]) - max(c[0], target[0]))
+
+    best = max(cells, key=overlap, default=None)
+    return best if best is not None and overlap(best) > 0 else None
 
 
 def _read_cell(page: Any, cell: Any, whitelist: str = "0123456789.") -> str | None:
