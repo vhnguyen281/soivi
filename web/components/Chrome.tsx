@@ -6,6 +6,7 @@ import { href, t } from "@/lib/i18n";
 
 import { LangToggle } from "./LangToggle";
 import { NavMenu, type NavItem } from "./NavMenu";
+import { ThemeToggle } from "./ThemeToggle";
 import { Badge, Icon } from "./ui";
 
 export function Header({ lang }: { lang: Lang }) {
@@ -41,13 +42,21 @@ export function Header({ lang }: { lang: Lang }) {
       </a>
       <div className="sv-container flex flex-wrap items-center gap-x-10 gap-y-2 py-5">
         {/* No logo yet: the name set in the display serif (direction C). */}
-        <Link href={href(lang)} className="font-display text-[26px] leading-8 font-normal tracking-[0.02em] text-ink no-underline">
+        <Link
+          href={href(lang)}
+          className="font-display text-[26px] leading-8 font-normal tracking-[0.02em] text-ink no-underline"
+        >
           SoiVí
         </Link>
         <NavMenu items={items} label={d.nav.menu} />
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle toLight={d.themeToLight} toDark={d.themeToDark} />
           <Suspense fallback={null}>
-            <LangToggle lang={lang} label={d.langSwitch} title={d.langSwitchLabel} />
+            <LangToggle
+              lang={lang}
+              label={d.langSwitch}
+              title={d.langSwitchLabel}
+            />
           </Suspense>
         </div>
       </div>
@@ -71,7 +80,9 @@ export function Footer({ lang, version }: { lang: Lang; version: string }) {
     <footer className="mt-24 border-t border-line bg-surface">
       <div className="sv-container grid gap-6 py-12 sm:grid-cols-[1fr_auto]">
         <div className="space-y-2">
-          <p className="font-display text-[24px] leading-8 font-normal tracking-[0.02em] text-ink">SoiVí</p>
+          <p className="font-display text-[24px] leading-8 font-normal tracking-[0.02em] text-ink">
+            SoiVí
+          </p>
           <p className="t-small max-w-xl text-muted">{d.tagline}</p>
           <p className="t-small flex items-center gap-2 font-medium text-ink">
             <Icon name="shield" className="text-gold" />
@@ -112,7 +123,9 @@ export function JsonLd({ data }: { data: unknown }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+      }}
     />
   );
 }

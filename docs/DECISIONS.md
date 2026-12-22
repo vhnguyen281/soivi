@@ -1758,3 +1758,10 @@ Mobbin references (Slash, Origin, Fey). It replaces the monochrome system of 202
 
 Risk noted: long tables are harder to read on a dark ground; contrast was checked, a light table variant can follow
 if readers find them tiring.
+
+## 2026-12-22 — Light theme from direction A, dark stays direction C
+
+The site follows the device's light/dark setting, and a header button lets the visitor choose; the choice is kept in
+`localStorage` (`soivi-theme`). Light uses direction A's palette (ivory `#f7f5f0`, ink `#1a1f2b`, moss green `#1f5e4a`)
+with direction C's fonts, so switching never reflows text. C's pale gold maps to moss green in light, since gold on
+ivory fails contrast. A tiny head script sets `<html data-theme>` before first paint; without JS the site is dark.

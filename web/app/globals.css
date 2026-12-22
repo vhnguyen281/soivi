@@ -42,6 +42,43 @@
   --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.6);
 }
 
+/* Light theme: direction A's palette (ivory paper, ink navy, one moss-green accent) in direction C's type.
+   Set by the head script from the visitor's choice or the device setting; without JS the site stays dark.
+   C's gold accent maps to moss green here: pale gold on ivory would fail contrast. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --div-pos: #2f5ea8;
+  --div-neg: #b4572c;
+  --series-1: #1f5e4a;
+  --series-2: #2f5ea8;
+  --series-3: #b4572c;
+  --series-4: #7a4f93;
+  --series-5: #8a6d1f;
+  --series-6: #2e7f86;
+  --series-7: #5b6070;
+  --surface: #f7f5f0;
+  --surface-alt: #efebe2;
+  --surface-raised: #ffffff;
+  --line: #dad5ca;
+  --line-strong: #8a8e99;
+  --ink: #1a1f2b;
+  --ink-muted: #5b6070;
+  --jade: #1f5e4a;
+  --jade-strong: #14402f;
+  --jade-soft: #e6eee9;
+  --on-jade: #ffffff;
+  --gold: #1f5e4a;
+  --gold-ink: #1f5e4a;
+  --gold-soft: #e6eee9;
+  --gold-line: #b9cec2;
+  --danger: #a3402a;
+  --danger-soft: #f6e4de;
+  --focus: #1f5e4a;
+  --link: #1f5e4a;
+  --shadow-card: 0 1px 2px rgba(26, 31, 43, 0.06);
+  --shadow-pop: 0 16px 48px rgba(26, 31, 43, 0.14);
+}
+
 @theme inline {
   --font-sans: var(--font-be-vietnam), "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: var(--font-serif-display), Georgia, "Times New Roman", serif;

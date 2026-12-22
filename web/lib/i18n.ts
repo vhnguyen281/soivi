@@ -28,6 +28,8 @@ const vi = {
   },
   langSwitch: "English",
   langSwitchLabel: "Xem bằng tiếng Anh",
+  themeToLight: "Chuyển sang giao diện sáng",
+  themeToDark: "Chuyển sang giao diện tối",
   skip: "Bỏ qua, đến nội dung chính",
   disclaimer:
     "Thông tin chỉ để tham khảo, lấy từ trang của chính ngân hàng và đã được người kiểm tra. Lãi suất và phí có thể thay đổi: hãy xác nhận với ngân hàng trước khi quyết định.",
@@ -245,6 +247,8 @@ const en: Dict = {
   },
   langSwitch: "Tiếng Việt",
   langSwitchLabel: "Xem bằng tiếng Việt",
+  themeToLight: "Switch to the light theme",
+  themeToDark: "Switch to the dark theme",
   skip: "Skip to main content",
   disclaimer:
     "For information only. Values come from each bank's own pages and were checked by a person. Rates and fees change: confirm with the bank before you act.",

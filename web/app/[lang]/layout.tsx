@@ -9,6 +9,7 @@ import { Footer, Header } from "@/components/Chrome";
 import { getMethodologyVersion } from "@/lib/api";
 import { isLang, LANGS } from "@/lib/format";
 import { SITE_URL, t } from "@/lib/i18n";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 // Drawn for Vietnamese diacritics; self-hosted by Next at build (no request to Google).
 const beVietnam = Be_Vietnam_Pro({
@@ -36,15 +37,21 @@ export async function generateMetadata(): Promise<Metadata> {
   const d = t(isLang(lang) ? lang : "vi");
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: `${d.siteName} · ${d.tagline}`, template: `%s · ${d.siteName}` },
+    title: {
+      default: `${d.siteName} · ${d.tagline}`,
+      template: `%s · ${d.siteName}`,
+    },
     description: d.tagline,
     applicationName: d.siteName,
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0d0e10",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f5f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e10" },
+  ],
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
 };
@@ -54,7 +61,15 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   if (!isLang(lang)) notFound();
   const version = await getMethodologyVersion();
   return (
-    <html lang={lang} className={`${beVietnam.variable} ${serifDisplay.variable}`}>
+    // data-theme is set by THEME_SCRIPT before React hydrates, hence suppressHydrationWarning.
+    <html
+      lang={lang}
+      className={`${beVietnam.variable} ${serifDisplay.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col">
         <Header lang={lang} />
         <main id="main" className="flex-1">
