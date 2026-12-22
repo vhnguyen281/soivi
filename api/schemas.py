@@ -356,9 +356,30 @@ class ModelPortfolio(Model):
     volatility: Decimal
 
 
-class ModelPortfoliosOut(Model):
-    """Model portfolios approved for one VNCMA release (asset-class level, not advice)."""
+class SatelliteWeight(ModelWeight):
+    change: int = Field(description="Percentage points against the Core portfolio")
+    tilt: Literal[-1, 0, 1] = Field(description="The SoiVí view's tilt for this class")
 
+
+class SatellitePortfolio(ModelPortfolio):
+    weights: list[SatelliteWeight]  # type: ignore[assignment]
+
+
+class Satellite(Model):
+    """The Core portfolios tilted for 6-12 months by one quarterly SoiVí view."""
+
+    house_view: str = Field(description="Version of the SoiVí view, e.g. 2027Q1")
+    quarter: str | None = None
+    quarter_en: str | None = None
+    max_tilt_pp: int = Field(description="Largest move per class, percentage points")
+    portfolios: list[SatellitePortfolio]
+
+
+class ModelPortfoliosOut(Model):
+    """Model portfolios approved for one VNCMA release (asset-class level, not advice).
+    `portfolios` is the Core; `satellite` (payload version 2) follows the SoiVí view."""
+
+    payload_version: int = 1
     release: str
     as_of: dt.date
     methodology_version: str
@@ -370,6 +391,7 @@ class ModelPortfoliosOut(Model):
     config_sha256: str
     payload_sha256: str
     portfolios: list[ModelPortfolio]
+    satellite: Satellite | None = None
     disclaimer: dict[str, str]
 
 

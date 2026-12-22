@@ -81,15 +81,21 @@ def download(session: Session, run_id: int, fmt: str) -> tuple[str, bytes, str] 
 
 
 def portfolio_view(session: Session, version: str) -> dict[str, Any] | None:
-    """Approved model portfolios of a release, or a draft computed now."""
-    from core.cma.portfolios import build, load_config
-    from core.models import CmaPortfolioSet
+    """Model portfolios of a release: the newest approved set, and the draft approving now
+    would store (Core, plus the Satellite of the newest SoiVí view) when that differs."""
+    from core.cma.portfolios import draft
 
     release = session.scalar(select(CmaRelease).where(CmaRelease.version == version))
     if release is None:
         return None
-    approved = session.scalar(
-        select(CmaPortfolioSet).where(CmaPortfolioSet.release_id == release.id)
-    )
-    doc = approved.payload if approved else build(release.payload, load_config())
-    return {"release": release, "approved": approved, "doc": doc}
+    d = draft(session, release)
+    sets = d["sets"]
+    approved = sets[0] if sets else None
+    return {
+        "release": release,
+        "approved": approved,
+        "sets": sets,
+        "doc": approved.payload if approved else d["doc"],
+        "draft": d["doc"] if d["pending"] else None,
+        "view": d["view"],
+    }

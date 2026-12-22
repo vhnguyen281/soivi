@@ -7,6 +7,7 @@
 <p class="meta">
   {% if view.release %}
   <span class="status s-approved">Đã duyệt</span> bởi <b>{{ view.release.approved_by }}</b> lúc {{ view.release.approved_at.strftime("%d/%m/%Y %H:%M") }} · VNCMA {{ doc.cma_release }}{% if doc.indicators_version %} · chỉ báo {{ doc.indicators_version }}{% endif %}
+  {% if view.cma %}<br>Bước tiếp: <a href="/vncma/portfolios/{{ view.cma.version }}">duyệt danh mục mẫu Satellite theo góc nhìn này</a>.{% endif %}
   {% else %}
   <span class="status">Bản nháp</span> · đọc từ <code>{{ view.file }}</code> mỗi lần mở trang: sửa file rồi tải lại trang.
   {% endif %}

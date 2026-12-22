@@ -1957,3 +1957,37 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
   - `GET /house-view/{version}`.
 - **Page:** `/goc-nhin-soivi`, under "Minh bạch". It shows the latest quarter in full, with the
   VNCMA 10-year return beside each tilt, and earlier quarters in an archive on the same page.
+
+## 2026-12-22: Core/Satellite model portfolios (P2-6, F4)
+
+- **Core** is the five model portfolios as before, unchanged. When a set is approved again for
+  the same VNCMA release, the Core is copied from the newest approved set (if the portfolio config
+  is unchanged), so a new quarterly view can never move it.
+- **Satellite** is the Core tilted by the newest approved SoiVí view (F3). The steps are simple
+  so they can be explained on the page:
+  1. Each class leaning up or down moves 5 percentage points, inside its `portfolios.yaml`
+     bounds. Classes the view leaves out (real estate, global equities) do not count.
+  2. The neutral classes the Core holds absorb the difference in proportion to their weight, each
+     within ±5 points and its bounds. A neutral class at 0% stays at 0%. If they cannot absorb it
+     all, the larger side of the tilts shrinks to fit.
+  3. If volatility would exceed the portfolio's target (or the Core's, if that is higher), every
+     move shrinks by the same factor, found by bisection. Whole-percent rounding is checked again,
+     and the Core itself is the fallback.
+  A first version with SLSQP failed on some tilt combinations and moved neutral classes to make
+  room for risk, which is hard to explain. Tests check all 3^7 tilt combinations against the
+  rules.
+- **Storage:** no new table. `cma_portfolio_set` gains `house_view_release_id` (nullable). The
+  unique key changes from `release_id` to `(release_id, house_view_release_id)` with
+  `NULLS NOT DISTINCT`: one set per release and view. Payload version 2 adds `payload_version`
+  and `satellite` (`null` without a view); `portfolios` stays the Core, so existing readers work.
+- **Approval:** as before, at `/vncma/portfolios/<release>`. Once a new view is approved, the
+  page shows "Bản mới chờ duyệt" with the new Satellite. The API serves the newest set of the
+  release.
+- **Site:**
+  - `/danh-muc-mau` shows the Core, the Satellite (changes from the Core in brackets) and links
+    from each class to Phase 1 pages (`web/lib/classLinks.ts`): deposits to
+    `/lai-suat-tiet-kiem`, bonds and equities to `/quy-dau-tu`. Gold and USD have no comparison
+    page yet.
+  - `/ho-so-rui-ro` shows the Satellite of the suggested portfolio.
+  - `/kham-danh-muc` can compare with the Core or the Satellite.
+  - `/muc-tieu` stays on the Core: a 6–12-month tilt does not belong in a 10-year simulation.

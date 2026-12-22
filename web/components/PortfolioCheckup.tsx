@@ -36,6 +36,8 @@ const TEXT = {
       `Đã lấy ${n} khoản từ bảng cân đối${skipped ? `; bỏ qua ${skipped} khoản (nhà đang ở, vốn kinh doanh, khác)` : ""}. Cổ phiếu được tính là vốn hoá lớn; sửa lại nếu cần.`,
     noSaved: "Chưa có bảng cân đối được lưu trên trình duyệt này.",
     level: "So với danh mục mẫu",
+    variant: "Bản",
+    core: "Lõi (dài hạn)",
     run: "Khám danh mục",
     kinds: {
       deposit: "Tiền gửi có kỳ hạn",
@@ -112,6 +114,8 @@ const TEXT = {
       `Took ${n} holdings from the balance sheet${skipped ? `; left out ${skipped} (home, business stake, other)` : ""}. Stocks are taken as large caps; change them if needed.`,
     noSaved: "No balance sheet is saved in this browser.",
     level: "Compare with the model portfolio",
+    variant: "Version",
+    core: "Core (long term)",
     run: "Check up",
     kinds: {
       deposit: "Term deposits",
@@ -201,17 +205,25 @@ function example(lang: Lang): Row[] {
 export function PortfolioCheckup({
   lang,
   models,
+  satellites = [],
+  satelliteLabel = null,
   scenarios,
   release,
 }: {
   lang: Lang;
   models: ModelWeights[];
+  // The same portfolios leaning with the quarterly SoiVí view (F4), in the same order.
+  satellites?: ModelWeights[];
+  satelliteLabel?: string | null;
   scenarios: StressScenario[];
   release: string | null;
 }) {
   const x = TEXT[lang];
   const [rows, setRows] = useState<Row[]>(() => example(lang));
   const [level, setLevel] = useState(Math.min(3, Math.max(1, models.length)));
+  const [variant, setVariant] = useState<"core" | "satellite">("core");
+  const [used, setUsed] = useState<ModelWeights | null>(null); // the model the result compares with
+  const pick = (n: number) => (variant === "satellite" && satellites.length ? satellites : models)[n - 1] ?? null;
   const [result, setResult] = useState<Checkup | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -245,10 +257,11 @@ export function PortfolioCheckup({
   function run(event: React.FormEvent) {
     event.preventDefault();
     const holdings: Holding[] = rows.map((r) => ({ kind: r.kind, name: r.name.trim(), value: Number(r.value) || 0 }));
-    setResult(checkup(holdings, scenarios, models[level - 1] ?? null, level));
+    setUsed(pick(level));
+    setResult(checkup(holdings, scenarios, pick(level), level));
   }
 
-  const model = models[level - 1];
+  const model = used;
   return (
     <div className="space-y-8">
       <form onSubmit={run} className="space-y-6">
@@ -308,6 +321,15 @@ export function PortfolioCheckup({
                     {i + 1}. {m.name}
                   </option>
                 ))}
+              </select>
+            </label>
+          ) : null}
+          {models.length && satellites.length && satelliteLabel ? (
+            <label className="sv-field min-w-[14rem]">
+              {x.variant}
+              <select value={variant} onChange={(e) => setVariant(e.target.value as "core" | "satellite")}>
+                <option value="core">{x.core}</option>
+                <option value="satellite">{satelliteLabel}</option>
               </select>
             </label>
           ) : null}

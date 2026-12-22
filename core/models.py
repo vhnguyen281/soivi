@@ -781,10 +781,21 @@ class CmaPortfolioSet(Base):
     a named reviewer approved this exact payload. Append-only."""
 
     __tablename__ = "cma_portfolio_set"
-    __table_args__ = (CheckConstraint("length(trim(approved_by)) > 0", name="reviewer_required"),)
+    __table_args__ = (
+        CheckConstraint("length(trim(approved_by)) > 0", name="reviewer_required"),
+        # One set per release and SoiVí view; NULL (no view) counts as a value (P2-6).
+        UniqueConstraint(
+            "release_id",
+            "house_view_release_id",
+            name="uq_cma_portfolio_set_release_view",
+            postgresql_nulls_not_distinct=True,
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    release_id: Mapped[int] = mapped_column(ForeignKey("cma_release.id"), unique=True)
+    release_id: Mapped[int] = mapped_column(ForeignKey("cma_release.id"), index=True)
+    # The quarterly view the Satellite portfolios follow (payload version 2); NULL = Core only.
+    house_view_release_id: Mapped[int | None] = mapped_column(ForeignKey("house_view_release.id"))
     methodology_version: Mapped[str] = mapped_column(String(32))
     config_sha256: Mapped[str] = mapped_column(String(64))
     code_version: Mapped[str] = mapped_column(String(64))

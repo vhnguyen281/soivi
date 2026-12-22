@@ -95,8 +95,11 @@ def portfolios(request: Request, version: str, session: DB, cache: Cache) -> Res
     """Asset-class model portfolios built on a release (`latest` works too), once a
     named reviewer approved them. Not personal investment advice."""
     release = _release(session, version)
-    approved = session.scalar(
-        select(CmaPortfolioSet).where(CmaPortfolioSet.release_id == release.id)
+    approved = session.scalar(  # the newest set: it follows the newest SoiVí view
+        select(CmaPortfolioSet)
+        .where(CmaPortfolioSet.release_id == release.id)
+        .order_by(CmaPortfolioSet.approved_at.desc(), CmaPortfolioSet.id.desc())
+        .limit(1)
     )
     if approved is None:
         raise HTTPException(404, f"no approved model portfolios for {release.version}")

@@ -1,24 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Danh mục mẫu {{ view.release.version }}{% endblock %}
-{% block content %}
-{% set doc = view.doc %}
-<h1>Danh mục mẫu {{ view.release.version }} <small>dựa trên VNCMA {{ view.release.version }} · dữ liệu đến {{ doc.as_of }}</small></h1>
-<p class="meta">
-  {% if view.approved %}
-  <span class="status s-approved">Đã duyệt</span> bởi <b>{{ view.approved.approved_by }}</b> lúc {{ view.approved.approved_at.strftime("%d/%m/%Y %H:%M") }}
-  {% else %}
-  <span class="status">Bản nháp</span> · tính lúc mở trang
-  {% endif %}
-  <br><span class="muted">resampling {{ doc.resampling.draws }} lần × {{ doc.resampling.months }} tháng, seed {{ doc.resampling.seed }} · config {{ doc.config_sha256[:12] }}</span>
-</p>
-
+{% macro grid(doc, portfolios, satellite=false) %}
 <table class="grid">
-  <thead><tr><th>Danh mục</th>{% for w in doc.portfolios[0].weights %}<th class="num">{{ w.asset_class }}<br><span class="muted">{{ doc.bounds[w.asset_class][0] }}–{{ doc.bounds[w.asset_class][1] }}</span></th>{% endfor %}<th class="num">Kỳ vọng</th><th class="num">Số học</th><th class="num">Biến động</th><th class="num">Mục tiêu</th></tr></thead>
+  <thead><tr><th>Danh mục</th>{% for w in portfolios[0].weights %}<th class="num">{{ w.asset_class }}{% if satellite %}<br><span class="muted">{{ {1: "▲ nghiêng tăng", -1: "▼ nghiêng giảm"}.get(w.tilt, "■ trung lập") }}</span>{% else %}<br><span class="muted">{{ doc.bounds[w.asset_class][0] }}–{{ doc.bounds[w.asset_class][1] }}</span>{% endif %}</th>{% endfor %}<th class="num">Kỳ vọng</th><th class="num">Số học</th><th class="num">Biến động</th><th class="num">Mục tiêu</th></tr></thead>
   <tbody>
-  {% for p in doc.portfolios %}
+  {% for p in portfolios %}
   <tr>
     <td>{{ p.name }}</td>
-    {% for w in p.weights %}<td class="num">{{ w.percent }}%</td>{% endfor %}
+    {% for w in p.weights %}<td class="num">{{ w.percent }}%{% if satellite and w.change %} <span class="muted">({{ "%+d" % w.change }})</span>{% endif %}</td>{% endfor %}
     <td class="num"><b>{{ p.expected_return }}</b></td>
     <td class="num">{{ p.expected_return_arithmetic }}</td>
     <td class="num">{{ p.volatility }}</td>
@@ -27,15 +16,55 @@
   {% endfor %}
   </tbody>
 </table>
+{% endmacro %}
+{% block content %}
+{% set doc = view.doc %}
+<h1>Danh mục mẫu {{ view.release.version }} <small>dựa trên VNCMA {{ view.release.version }} · dữ liệu đến {{ doc.as_of }}</small></h1>
+<p class="meta">
+  {% if view.approved %}
+  <span class="status s-approved">Đã duyệt</span> bởi <b>{{ view.approved.approved_by }}</b> lúc {{ view.approved.approved_at.strftime("%d/%m/%Y %H:%M") }}
+  {% if doc.satellite %} · Satellite theo Góc nhìn <b>{{ doc.satellite.house_view }}</b>{% else %} · chỉ Core{% endif %}
+  {% else %}
+  <span class="status">Bản nháp</span> · tính lúc mở trang
+  {% endif %}
+  <br><span class="muted">resampling {{ doc.resampling.draws }} lần × {{ doc.resampling.months }} tháng, seed {{ doc.resampling.seed }} · config {{ doc.config_sha256[:12] }}</span>
+</p>
+
+<h2>Core (dài hạn)</h2>
+{{ grid(doc, doc.portfolios) }}
+
+{% if doc.satellite %}
+<h2 style="margin-top:1rem">Satellite: nghiêng theo Góc nhìn {{ doc.satellite.house_view }}</h2>
+<p class="muted">Mỗi lớp xê dịch tối đa ±{{ doc.satellite.max_tilt_pp }} điểm %, trong giới hạn tỷ trọng và không vượt độ biến động mục tiêu. Số trong ngoặc là chênh với Core.</p>
+{{ grid(doc, doc.satellite.portfolios, true) }}
+{% endif %}
 <p class="muted">{{ doc.disclaimer.vi }}</p>
 
-{% if not view.approved %}
-<h2 style="margin-top:1rem">Duyệt danh mục mẫu</h2>
+{% if view.draft %}
+{% set d = view.draft %}
+<h2 style="margin-top:1rem">{% if view.approved %}Bản mới chờ duyệt{% else %}Duyệt danh mục mẫu{% endif %}</h2>
+{% if view.approved %}
+<p>{% if view.view %}Góc nhìn <b>{{ view.view.version }}</b> mới hơn bản đang công khai. Duyệt để cập nhật phần Satellite; Core giữ nguyên.{% else %}Cấu hình danh mục mẫu đã đổi từ lần duyệt trước.{% endif %}</p>
+{% if d.satellite %}{{ grid(d, d.satellite.portfolios, true) }}{% endif %}
+{% elif view.view %}
+<p>Bản này có Satellite theo Góc nhìn <b>{{ view.view.version }}</b> (bảng ở trên).</p>
+{% else %}
+<p class="muted">Chưa có Góc nhìn SoiVí nào được duyệt, nên bản này chỉ có Core.</p>
+{% endif %}
 <p class="muted">Bất biến sau khi duyệt. Trang công khai sẽ tự cập nhật.</p>
 <form class="actions" hx-post="/vncma/portfolios/{{ view.release.version }}/approve"
-      hx-confirm="Duyệt danh mục mẫu {{ view.release.version }}? Không thể hoàn tác.">
+      hx-confirm="Duyệt danh mục mẫu {{ view.release.version }}{% if view.view %} theo Góc nhìn {{ view.view.version }}{% endif %}? Không thể hoàn tác.">
   <label>Họ tên người duyệt <input name="reviewer_name" required style="width:14rem"></label>
   <button class="ok">Duyệt danh mục mẫu</button>
 </form>
+{% endif %}
+
+{% if view.sets|length > 1 %}
+<h2 style="margin-top:1rem">Các lần duyệt</h2>
+<ul>
+  {% for s in view.sets %}
+  <li>{{ s.approved_at.strftime("%d/%m/%Y %H:%M") }} · {{ s.approved_by }} · {% if s.payload.satellite %}Satellite theo {{ s.payload.satellite.house_view }}{% else %}chỉ Core{% endif %}</li>
+  {% endfor %}
+</ul>
 {% endif %}
 {% endblock %}

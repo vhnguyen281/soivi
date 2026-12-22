@@ -4,6 +4,7 @@ import { JsonLd, PageHead } from "@/components/Chrome";
 import { RiskQuiz, type QuizPortfolio } from "@/components/RiskQuiz";
 import { Icon } from "@/components/ui";
 import { getModelPortfolios } from "@/lib/api";
+import { satelliteOf } from "@/lib/classLinks";
 import type { Lang } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
@@ -49,15 +50,23 @@ export default async function RiskProfilePage({ params }: PageProps<"/[lang]/ho-
   const d = t(lang);
   const x = TEXT[lang];
   const models = await getModelPortfolios();
+  const summary = (weights: { asset_class: string; percent: number }[]) =>
+    weights
+      .filter((w) => w.percent > 0)
+      .map((w) => `${w.percent}% ${SHORT[w.asset_class]?.[lang] ?? w.asset_class}`)
+      .join(", ");
+  const sat = models?.satellite ?? null;
+  const quarter = sat ? ((lang === "vi" ? sat.quarter : sat.quarter_en) ?? sat.house_view) : "";
   const portfolios: QuizPortfolio[] =
-    models?.portfolios.map((p) => ({
-      id: p.id,
-      name: lang === "vi" ? p.name : p.name_en,
-      summary: p.weights
-        .filter((w) => w.percent > 0)
-        .map((w) => `${w.percent}% ${SHORT[w.asset_class]?.[lang] ?? w.asset_class}`)
-        .join(", "),
-    })) ?? [];
+    models?.portfolios.map((p) => {
+      const twin = satelliteOf(p, sat);
+      return {
+        id: p.id,
+        name: lang === "vi" ? p.name : p.name_en,
+        summary: summary(p.weights),
+        satellite: twin ? { quarter, summary: summary(twin.weights) } : null,
+      };
+    }) ?? [];
 
   return (
     <article className="sv-container space-y-10 py-12">

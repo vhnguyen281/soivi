@@ -12,7 +12,13 @@ const HINT = { ability: "abilityHint", willingness: "willingnessHint", knowledge
   string
 >;
 
-export type QuizPortfolio = { id: string; name: string; summary: string };
+export type QuizPortfolio = {
+  id: string;
+  name: string;
+  summary: string;
+  // The same portfolio leaning with the quarterly SoiVí view (F4), when one is published.
+  satellite?: { quarter: string; summary: string } | null;
+};
 
 const TEXT = {
   vi: {
@@ -28,6 +34,8 @@ const TEXT = {
     result: "Kết quả của bạn",
     levels: ["", "Rất thấp", "Thấp", "Trung bình", "Khá cao", "Cao"],
     suggested: "Danh mục mẫu phù hợp",
+    satellite: (q: string) => `Bản Vệ tinh, nghiêng theo Góc nhìn SoiVí ${q}`,
+    satelliteLink: "Xem cách nghiêng",
     why: "Gợi ý theo mức thấp hơn giữa khả năng và mức sẵn lòng: không nên chịu rủi ro nhiều hơn mức hoàn cảnh cho phép, cũng không nhiều hơn mức bạn có thể kiên nhẫn giữ. Kỳ hạn ngắn hoặc ít kinh nghiệm sẽ hạ mức gợi ý thêm, không bao giờ nâng.",
     goal: "Tính khả năng đạt mục tiêu với danh mục này",
     all: "Xem cả 5 danh mục mẫu",
@@ -63,6 +71,8 @@ const TEXT = {
     result: "Your result",
     levels: ["", "Very low", "Low", "Medium", "Fairly high", "High"],
     suggested: "Matching model portfolio",
+    satellite: (q: string) => `Satellite, leaning with the SoiVí view, ${q}`,
+    satelliteLink: "How it leans",
     why: "The suggestion follows the lower of ability and willingness: take no more risk than your situation can carry, and no more than you can sit through. A short horizon or little experience lowers it further, never raises it.",
     goal: "Check the chance of reaching your goal with it",
     all: "See all five model portfolios",
@@ -164,6 +174,12 @@ export function RiskQuiz({ lang, portfolios }: { lang: Lang; portfolios: QuizPor
               <p className="t-small text-muted">{x.suggested}</p>
               <p className="t-h3">{suggested.name}</p>
               <p className="t-small">{suggested.summary}</p>
+              {suggested.satellite ? (
+                <p className="t-small text-muted">
+                  {x.satellite(suggested.satellite.quarter)}: {suggested.satellite.summary}.{" "}
+                  <Link href={`${href(lang, "/danh-muc-mau")}#satellite`}>{x.satelliteLink}</Link>
+                </p>
+              ) : null}
             </div>
           ) : null}
           <p className="t-small text-muted">{x.why}</p>

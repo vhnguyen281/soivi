@@ -85,6 +85,14 @@ export default async function CheckupPage({ params }: PageProps<"/[lang]/kham-da
       name: lang === "vi" ? p.name : p.name_en,
       weights: p.weights.map((w) => ({ asset_class: w.asset_class, percent: w.percent })),
     })) ?? [];
+  const sat = models?.satellite ?? null;
+  const quarter = sat ? ((lang === "vi" ? sat.quarter : sat.quarter_en) ?? sat.house_view) : null;
+  const satellites: ModelWeights[] =
+    sat?.portfolios.map((p) => ({
+      id: p.id,
+      name: `${lang === "vi" ? p.name : p.name_en} (${lang === "vi" ? "Vệ tinh" : "Satellite"} ${quarter})`,
+      weights: p.weights.map((w) => ({ asset_class: w.asset_class, percent: w.percent })),
+    })) ?? [];
   const scenarios: StressScenario[] =
     stress?.scenarios.map((s) => ({
       id: s.id,
@@ -108,7 +116,12 @@ export default async function CheckupPage({ params }: PageProps<"/[lang]/kham-da
         <Icon name="info" />
         <span>{mixes.length ? (stress?.disclaimer[lang] ?? x.disclaimer) : x.none}</span>
       </p>
-      <PortfolioCheckup lang={lang} models={mixes} scenarios={scenarios} release={stress?.release ?? vncma?.version ?? null} />
+      <PortfolioCheckup
+        lang={lang}
+        models={mixes}
+        satellites={satellites}
+        satelliteLabel={quarter ? (lang === "vi" ? `Vệ tinh, theo Góc nhìn ${quarter}` : `Satellite, SoiVí view ${quarter}`) : null}
+        scenarios={scenarios} release={stress?.release ?? vncma?.version ?? null} />
 
       {stress ? (
         <section aria-labelledby="scenarios" className="space-y-4">

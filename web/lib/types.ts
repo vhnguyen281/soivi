@@ -212,12 +212,27 @@ export type ModelPortfolio = {
   volatility: string;
 };
 
+// Satellite (payload v2): the Core tilted for 6-12 months by one quarterly SoiVí view.
+export type SatellitePortfolio = Omit<ModelPortfolio, "weights"> & {
+  weights: { asset_class: string; name: string; percent: number; change: number; tilt: -1 | 0 | 1 }[];
+};
+
+export type Satellite = {
+  house_view: string;
+  quarter: string | null;
+  quarter_en: string | null;
+  max_tilt_pp: number;
+  portfolios: SatellitePortfolio[];
+};
+
 export type ModelPortfolios = {
+  payload_version?: number;
   release: string;
   as_of: string;
   approved_by: string;
   approved_at: string;
-  portfolios: ModelPortfolio[];
+  portfolios: ModelPortfolio[]; // the Core
+  satellite?: Satellite | null;
   disclaimer: { vi: string; en: string };
 };
 

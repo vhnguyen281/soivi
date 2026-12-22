@@ -6,3 +6,5 @@ Mỗi quý một file `<version>.yaml` (ví dụ `2027Q1.yaml`), do chủ dự �
 2. Viết trong VS Code; mở `/house-view/<version>` để xem trước và đọc lỗi kiểm tra.
 3. Duyệt ở trang đó. Bản đã duyệt nằm trong `house_view_release` và không sửa được; file nháp
    chỉ còn là lịch sử.
+4. Duyệt danh mục mẫu Satellite theo góc nhìn vừa phát hành ở `/vncma/portfolios/<bản VNCMA>`
+   (trang Góc nhìn có đường dẫn). Core giữ nguyên; chỉ phần Satellite đổi theo quý.
