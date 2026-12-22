@@ -11,7 +11,7 @@ export const absolute = (lang: Lang, path = "/") => `${SITE_URL}${href(lang, pat
 
 const vi = {
   siteName: "SoiVí",
-  tagline: "So sánh lãi suất tiết kiệm và thẻ tín dụng, minh bạch từng con số",
+  tagline: "Lập kế hoạch tài sản độc lập: phân bổ theo mục tiêu, so sánh sản phẩm, minh bạch từng con số",
   nav: {
     savings: "Lãi suất tiết kiệm",
     cards: "Thẻ tín dụng",
@@ -23,10 +23,18 @@ const vi = {
     funds: "Quỹ đầu tư",
     indicators: "Chỉ báo thị trường",
     houseView: "Góc nhìn SoiVí",
-    plan: "Lập kế hoạch",
+    plan: "Kế hoạch",
     learn: "Học",
     trust: "Minh bạch",
     menu: "Chính",
+    market: "Thị trường",
+    products: "Chọn sản phẩm",
+    journey: "Lộ trình 6 bước",
+    risk: "Hồ sơ rủi ro",
+    goal: "Khả năng đạt mục tiêu",
+    models: "Danh mục mẫu",
+    checkup: "Khám danh mục",
+    report: "Báo cáo kế hoạch",
   },
   langSwitch: "English",
   langSwitchLabel: "Xem bằng tiếng Anh",
@@ -74,8 +82,8 @@ const vi = {
     tooMany: "Bạn đã gửi nhiều báo cáo. Vui lòng thử lại sau.",
   },
   home: {
-    title: "Lãi suất tiết kiệm và thẻ tín dụng hôm nay",
-    best: "Lãi suất tốt nhất hôm nay",
+    title: "Kế hoạch tài sản độc lập và so sánh sản phẩm tài chính",
+    best: "Chọn sản phẩm: lãi suất tiết kiệm tốt nhất hôm nay",
     bestNote: (amount: string) =>
       `Xếp theo số tiền lãi khi đáo hạn cho ${amount}, đã quy đổi các cách trả lãi.`,
     moves: "Biến động mới nhất",
@@ -232,7 +240,7 @@ export type Dict = typeof vi;
 
 const en: Dict = {
   siteName: "SoiVí",
-  tagline: "Compare Vietnamese savings rates and credit cards, every number sourced",
+  tagline: "Independent wealth planning for Vietnam: goal-based allocation, product comparisons, every number sourced",
   nav: {
     savings: "Savings rates",
     cards: "Credit cards",
@@ -248,6 +256,14 @@ const en: Dict = {
     learn: "Learn",
     trust: "Transparency",
     menu: "Main",
+    market: "Markets",
+    products: "Choose products",
+    journey: "The 6-step journey",
+    risk: "Risk profile",
+    goal: "Goal probability",
+    models: "Model portfolios",
+    checkup: "Portfolio check-up",
+    report: "Plan report",
   },
   langSwitch: "Tiếng Việt",
   langSwitchLabel: "Xem bằng tiếng Việt",
@@ -289,8 +305,8 @@ const en: Dict = {
     tooMany: "You've sent several reports. Please try again later.",
   },
   home: {
-    title: "Savings rates and credit cards today",
-    best: "Today's best savings rates",
+    title: "Independent wealth planning and product comparisons",
+    best: "Choose products: today's best savings rates",
     bestNote: (amount: string) =>
       `Ranked by interest at maturity on ${amount}, with payment schedules made comparable.`,
     moves: "Latest rate moves",

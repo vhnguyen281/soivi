@@ -15,8 +15,20 @@ export type JourneyLesson = { slug: string; title: string; minutes: number; read
 
 const TEXT = {
   vi: {
-    title: ["Tiền của bạn xứng đáng", "được trả nhiều hơn."],
-    hand: "So sánh minh bạch. Lập kế hoạch rõ ràng. Miễn phí.",
+    title: ["Kế hoạch tài sản của bạn,", "minh bạch từng con số."],
+    hand: "Độc lập, miễn phí, không ai trả tiền để được xếp hạng. Mọi con số tính trên máy của bạn.",
+    planTitle: "Lộ trình 6 bước, khoảng 30 phút",
+    planSteps: [
+      ["/ho-so-rui-ro", "Hồ sơ rủi ro", "13 câu hỏi, 3 phút"],
+      ["/bang-can-doi", "Bảng cân đối", "tài sản, nợ, thu nhập"],
+      ["/phan-bo-theo-muc-tieu", "Chia theo mục tiêu", "dự phòng, mục tiêu, tăng trưởng"],
+      ["/muc-tieu", "Khả năng đạt mục tiêu", "4.000 kịch bản mô phỏng"],
+      ["/kham-danh-muc", "Khám danh mục", "stress test 2008, 2011, 2022"],
+      ["/bao-cao-ke-hoach", "Báo cáo kế hoạch", "một trang để in hoặc lưu"],
+    ],
+    start: "Bắt đầu với hồ sơ rủi ro",
+    report: "Lập báo cáo kế hoạch",
+    productsTitle: "Chọn sản phẩm: tiền gửi của bạn có đang được trả đủ?",
     amount: "Bạn đang gửi bao nhiêu?",
     bank: "Ở ngân hàng nào?",
     pick: "Chọn ngân hàng",
@@ -67,8 +79,20 @@ const TEXT = {
     all: "Xem tất cả bài học",
   },
   en: {
-    title: ["Your money deserves", "to be paid more."],
-    hand: "Transparent comparisons. Clear plans. Free.",
+    title: ["Your wealth plan,", "every number sourced."],
+    hand: "Independent and free; nobody pays to be ranked. Every figure is worked out on your device.",
+    planTitle: "A 6-step journey, about 30 minutes",
+    planSteps: [
+      ["/ho-so-rui-ro", "Risk profile", "13 questions, 3 minutes"],
+      ["/bang-can-doi", "Balance sheet", "assets, debts, income"],
+      ["/phan-bo-theo-muc-tieu", "Split by goal", "reserve, goals, growth"],
+      ["/muc-tieu", "Goal probability", "4,000 simulated paths"],
+      ["/kham-danh-muc", "Portfolio check-up", "stress test 2008, 2011, 2022"],
+      ["/bao-cao-ke-hoach", "Plan report", "one page to print or keep"],
+    ],
+    start: "Start with your risk profile",
+    report: "Make a plan report",
+    productsTitle: "Choose products: is your deposit paid enough?",
     amount: "How much do you have on deposit?",
     bank: "With which bank?",
     pick: "Choose a bank",
@@ -128,7 +152,9 @@ export function Journey({
   inflation,
   portfolios,
   lessons,
+  afterHero,
 }: {
+  afterHero?: React.ReactNode;
   lang: Lang;
   banks: JourneyBank[];
   inflation: number;
@@ -166,43 +192,33 @@ export function Journey({
           {x.title[1]}
           <span className="mt-6 block text-[18px] font-medium tracking-normal text-[var(--map-muted)]">{x.hand}</span>
         </h1>
-        <form className="map-card map-card--pinned space-y-4" onSubmit={(e) => e.preventDefault()}>
-          <label className="map-hand block text-[22px]">
-            {x.amount}
-            <input className="map-input" inputMode="numeric" value={nf(amount)} onChange={(e) => setAmount(digits(e.target.value))} />
-          </label>
-          <label className="map-hand block text-[22px]">
-            {x.bank}
-            <select className="map-input" value={bank} onChange={(e) => setBank(e.target.value)}>
-              <option value="">{x.pick}</option>
-              {banks.map((b) => (
-                <option key={b.name} value={b.name}>
-                  {b.name} · {pct(b.rate, lang)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div aria-live="polite" className="pt-2">
-            {mine && best ? (
-              missed > 0 ? (
-                <>
-                  <p className="map-hand text-[22px]">{x.lost}</p>
-                  <p className="map-num text-[48px]">{vnd(Math.round(missed), lang)}</p>
-                  <p className="text-sm">{x.vs(best.name, pct(best.rate, lang))}</p>
-                </>
-              ) : (
-                <p className="map-hand text-[24px]">{x.top}</p>
-              )
-            ) : (
-              <p className="text-sm">{x.spread(vnd(Math.round(spread), lang))}</p>
-            )}
-          </div>
-          <p className="text-xs text-[var(--map-muted)]">{x.basis}</p>
-          <Link href={href(lang, "/lai-suat-tiet-kiem")} className="map-hand text-[20px]">
-            {x.compare} →
-          </Link>
-        </form>
+        <nav className="map-card map-card--pinned space-y-4" aria-label={x.planTitle}>
+          <p className="map-hand text-[22px]">{x.planTitle}</p>
+          <ol className="space-y-2">
+            {x.planSteps.map(([path, title, note], i) => (
+              <li key={path} className="flex items-baseline gap-3">
+                <span className="map-num text-[22px] w-7 shrink-0">{i + 1}</span>
+                <span>
+                  <Link href={href(lang, path)} className="font-semibold">
+                    {title}
+                  </Link>
+                  <span className="block text-xs text-[var(--map-muted)]">{note}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="flex flex-wrap gap-3 pt-2">
+            <Link href={href(lang, "/ho-so-rui-ro")} className="sv-btn sv-btn--primary no-underline">
+              {x.start}
+            </Link>
+            <Link href={href(lang, "/bao-cao-ke-hoach")} className="sv-btn sv-btn--secondary no-underline">
+              {x.report}
+            </Link>
+          </p>
+        </nav>
       </section>
+
+      {afterHero}
 
       <p className="sv-container text-[18px] text-[var(--map-muted)]">{x.scroll}</p>
 
@@ -278,6 +294,48 @@ export function Journey({
           </p>
         </Station>
       </Trail>
+
+      <section className="sv-container grid gap-10 py-10 lg:grid-cols-[1fr_1.1fr] lg:items-center" aria-labelledby="map-products">
+        <h2 id="map-products" className="map-title text-[clamp(32px,4vw,52px)]">
+          {x.productsTitle}
+        </h2>
+        <form className="map-card space-y-4" onSubmit={(e) => e.preventDefault()}>
+          <label className="map-hand block text-[22px]">
+            {x.amount}
+            <input className="map-input" inputMode="numeric" value={nf(amount)} onChange={(e) => setAmount(digits(e.target.value))} />
+          </label>
+          <label className="map-hand block text-[22px]">
+            {x.bank}
+            <select className="map-input" value={bank} onChange={(e) => setBank(e.target.value)}>
+              <option value="">{x.pick}</option>
+              {banks.map((b) => (
+                <option key={b.name} value={b.name}>
+                  {b.name} · {pct(b.rate, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div aria-live="polite" className="pt-2">
+            {mine && best ? (
+              missed > 0 ? (
+                <>
+                  <p className="map-hand text-[22px]">{x.lost}</p>
+                  <p className="map-num text-[48px]">{vnd(Math.round(missed), lang)}</p>
+                  <p className="text-sm">{x.vs(best.name, pct(best.rate, lang))}</p>
+                </>
+              ) : (
+                <p className="map-hand text-[24px]">{x.top}</p>
+              )
+            ) : (
+              <p className="text-sm">{x.spread(vnd(Math.round(spread), lang))}</p>
+            )}
+          </div>
+          <p className="text-xs text-[var(--map-muted)]">{x.basis}</p>
+          <Link href={href(lang, "/lai-suat-tiet-kiem")} className="map-hand text-[20px]">
+            {x.compare} →
+          </Link>
+        </form>
+      </section>
 
       <section className="sv-container space-y-6 py-14" aria-labelledby="map-learn">
         <h2 id="map-learn" className="map-title text-[clamp(36px,4vw,56px)]">

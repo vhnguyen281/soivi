@@ -12,7 +12,7 @@ const PATH = "/lap-ke-hoach";
 const TEXT = {
   vi: {
     title: "Hành trình lập kế hoạch",
-    hand: "Sáu bước, theo quy trình của người tư vấn tài chính.",
+    hand: "Sáu bước, theo quy trình lập kế hoạch tài chính chuyên nghiệp, rồi gom lại thành một báo cáo.",
     intro:
       "Từ biết mình là ai đến theo dõi mỗi năm. Mọi công cụ chạy trên trình duyệt của bạn; SoiVí không lưu con số nào.",
     steps: [
@@ -25,6 +25,7 @@ const TEXT = {
     ] as const,
     base: "Nền móng của hành trình",
     baseLinks: [
+      ["/bao-cao-ke-hoach", "Báo cáo kế hoạch một trang"],
       ["/gia-dinh-thi-truong", "Giả định thị trường (VNCMA)"],
       ["/gia-dinh-thi-truong/thu-nghiem", "Thử nghiệm giả định"],
       ["/danh-muc-mau", "Danh mục mẫu"],
@@ -34,7 +35,7 @@ const TEXT = {
   },
   en: {
     title: "The planning journey",
-    hand: "Six steps, the way a financial planner works.",
+    hand: "Six steps, the way a professional planner works, then one report to keep.",
     intro: "From knowing yourself to a yearly check-up. Every tool runs in your browser; SoiVí stores nothing.",
     steps: [
       ["risk", "/ho-so-rui-ro", "Know how much risk you can take", "Thirteen questions about your situation, comfort and experience; suggests a model portfolio.", "nothing", 3],
@@ -46,6 +47,7 @@ const TEXT = {
     ] as const,
     base: "Foundations",
     baseLinks: [
+      ["/bao-cao-ke-hoach", "One-page plan report"],
       ["/gia-dinh-thi-truong", "Market assumptions (VNCMA)"],
       ["/gia-dinh-thi-truong/thu-nghiem", "Assumption lab"],
       ["/danh-muc-mau", "Model portfolios"],

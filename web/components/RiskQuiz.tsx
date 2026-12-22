@@ -39,6 +39,7 @@ const TEXT = {
     why: "Gợi ý theo mức thấp hơn giữa khả năng và mức sẵn lòng: không nên chịu rủi ro nhiều hơn mức hoàn cảnh cho phép, cũng không nhiều hơn mức bạn có thể kiên nhẫn giữ. Kỳ hạn ngắn hoặc ít kinh nghiệm sẽ hạ mức gợi ý thêm, không bao giờ nâng.",
     goal: "Tính khả năng đạt mục tiêu với danh mục này",
     all: "Xem cả 5 danh mục mẫu",
+    report: "Lập báo cáo kế hoạch một trang",
     split: "Chia tài sản theo mục tiêu",
     sheet: "Lập bảng cân đối kinh tế",
     notes: {
@@ -76,6 +77,7 @@ const TEXT = {
     why: "The suggestion follows the lower of ability and willingness: take no more risk than your situation can carry, and no more than you can sit through. A short horizon or little experience lowers it further, never raises it.",
     goal: "Check the chance of reaching your goal with it",
     all: "See all five model portfolios",
+    report: "Make a one-page plan report",
     split: "Split your money by goal",
     sheet: "Build your economic balance sheet",
     notes: {
@@ -193,6 +195,7 @@ export function RiskQuiz({ lang, portfolios }: { lang: Lang; portfolios: QuizPor
             </ul>
           ) : null}
           <p className="flex flex-wrap gap-4">
+            <Link href={`${href(lang, "/bao-cao-ke-hoach")}?level=${result.level}`}>{x.report}</Link>
             {suggested ? <Link href={`${href(lang, "/muc-tieu")}?p=${suggested.id}`}>{x.goal}</Link> : null}
             <Link href={`${href(lang, "/phan-bo-theo-muc-tieu")}?level=${result.level}`}>{x.split}</Link>
             <Link href={`${href(lang, "/bang-can-doi")}?level=${result.level}`}>{x.sheet}</Link>

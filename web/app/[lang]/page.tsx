@@ -3,9 +3,10 @@ import Link from "next/link";
 
 import { Disclaimer, JsonLd } from "@/components/Chrome";
 import { Journey, type JourneyBank } from "@/components/Journey";
+import { MarketPulse } from "@/components/MarketPulse";
 import { ReportButton } from "@/components/ReportButton";
 import { Badge, Button, Icon, SectionHead, SourceStamp, TipBox } from "@/components/ui";
-import { getChanges, getModelPortfolios, getPersonas, getRank, getVncma } from "@/lib/api";
+import { getChanges, getHouseViews, getIndicators, getModelPortfolios, getPersonas, getRank, getVncma } from "@/lib/api";
 import { date, direction, pct, term, vnd, type Lang, localizeLabel } from "@/lib/format";
 import { absolute, href, t } from "@/lib/i18n";
 import { LESSONS } from "@/lib/learn";
@@ -23,13 +24,15 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const lang = (await params).lang as Lang;
   const d = t(lang);
-  const [ranks, changes, personas, year, vncma, models] = await Promise.all([
+  const [ranks, changes, personas, year, vncma, models, views, indicators] = await Promise.all([
     Promise.all(HOME_TERMS.map((m) => getRank(AMOUNT, m))),
     getChanges(2),
     getPersonas(),
     getRank(AMOUNT, 12),
     getVncma(),
     getModelPortfolios(),
+    getHouseViews(),
+    getIndicators(),
   ]);
   // Each bank's best 12-month equivalent rate for the journey's hero, highest first.
   const byBank = new Map<string, JourneyBank>();
@@ -76,7 +79,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <JsonLd data={jsonLd} />
 
       <div>
-        <Journey lang={lang} banks={banks} inflation={Number(vncma?.macro.pi?.value ?? 4)} portfolios={portfolios} lessons={lessons} />
+        <Journey lang={lang} banks={banks} inflation={Number(vncma?.macro.pi?.value ?? 4)} portfolios={portfolios}
+          lessons={lessons}
+          afterHero={<MarketPulse lang={lang} view={views[0] ?? null} indicators={indicators} />}
+        />
       </div>
 
       {/* Best rates */}

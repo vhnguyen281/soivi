@@ -84,7 +84,7 @@ export default async function FundsPage({ params }: PageProps<"/[lang]/quy-dau-t
           { name: x.title, path: PATH },
         ])}
       />
-      <PageHead eyebrow={d.nav.compare} title={x.title} intro={x.intro}>
+      <PageHead eyebrow={d.nav.products} title={x.title} intro={x.intro}>
         {stats ? <p className="t-small text-muted">{x.meta(date(stats.as_of, lang), stats.approved_by, date(stats.approved_at, lang))}</p> : null}
       </PageHead>
       {stats ? (

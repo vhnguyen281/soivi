@@ -82,7 +82,7 @@ export default async function IndicatorsPage({ params }: PageProps<"/[lang]/chi-
           { name: x.title, path: PATH },
         ])}
       />
-      <PageHead eyebrow={d.nav.compare} title={x.title} intro={x.intro} />
+      <PageHead eyebrow={d.nav.market} title={x.title} intro={x.intro} />
       <p role="note" className="sv-note">
         <Icon name="info" />
         <span>{data ? data.disclaimer[lang] : x.none}</span>

@@ -13,23 +13,38 @@ export function Header({ lang }: { lang: Lang }) {
   const d = t(lang);
   const items: NavItem[] = [
     {
-      label: d.nav.compare,
+      label: d.nav.plan,
+      children: [
+        { label: d.nav.journey, href: href(lang, "/lap-ke-hoach") },
+        { label: d.nav.risk, href: href(lang, "/ho-so-rui-ro") },
+        { label: d.nav.goal, href: href(lang, "/muc-tieu") },
+        { label: d.nav.models, href: href(lang, "/danh-muc-mau") },
+        { label: d.nav.checkup, href: href(lang, "/kham-danh-muc") },
+        { label: d.nav.report, href: href(lang, "/bao-cao-ke-hoach") },
+      ],
+    },
+    {
+      label: d.nav.market,
+      children: [
+        { label: d.nav.houseView, href: href(lang, "/goc-nhin-soivi") },
+        { label: d.nav.indicators, href: href(lang, "/chi-bao-thi-truong") },
+        { label: d.nav.vncma, href: href(lang, "/gia-dinh-thi-truong") },
+        { label: d.nav.moves, href: href(lang, "/bien-dong-lai-suat") },
+      ],
+    },
+    {
+      label: d.nav.products,
       children: [
         { label: d.nav.savings, href: href(lang, "/lai-suat-tiet-kiem") },
         { label: d.nav.cards, href: href(lang, "/the-tin-dung") },
-        { label: d.nav.moves, href: href(lang, "/bien-dong-lai-suat") },
         { label: d.nav.funds, href: href(lang, "/quy-dau-tu") },
-        { label: d.nav.indicators, href: href(lang, "/chi-bao-thi-truong") },
       ],
     },
-    { label: d.nav.plan, href: href(lang, "/lap-ke-hoach") },
     { label: d.nav.learn, href: href(lang, "/hoc") },
     {
       label: d.nav.trust,
       children: [
         { label: d.nav.method, href: href(lang, "/phuong-phap") },
-        { label: d.nav.vncma, href: href(lang, "/gia-dinh-thi-truong") },
-        { label: d.nav.houseView, href: href(lang, "/goc-nhin-soivi") },
         { label: d.nav.independence, href: href(lang, "/doc-lap") },
       ],
     },

@@ -40,3 +40,14 @@ export const MACRO_EN: Record<string, string> = {
   r_star: "Neutral real rate (interbank)",
   r_star_gov: "Short-term real rate of the bond market",
 };
+
+// Fixed colour per asset class (never by rank), in the validated series order.
+export const CLASS_COLOR: Record<string, string> = {
+  cash_vnd: "var(--series-1)",
+  gov_bond: "var(--series-2)",
+  corp_bond: "var(--series-3)",
+  eq_large: "var(--series-4)",
+  eq_midsmall: "var(--series-5)",
+  gold: "var(--series-6)",
+  usd: "var(--series-7)",
+};

@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/phan-bo-theo-muc-tieu", priority: 0.6 },
     { path: "/bang-can-doi", priority: 0.6 },
     { path: "/kham-danh-muc", priority: 0.6 },
+    { path: "/bao-cao-ke-hoach", priority: 0.6 },
     { path: "/lap-ke-hoach", priority: 0.7 },
     { path: "/hoc", priority: 0.7 },
     ...LESSONS.filter((l) => l.status === "ready").map((l) => ({ path: `/hoc/${l.slug}`, priority: 0.6 })),

@@ -1991,3 +1991,14 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
   - `/ho-so-rui-ro` shows the Satellite of the suggested portfolio.
   - `/kham-danh-muc` can compare with the Core or the Satellite.
   - `/muc-tieu` stays on the Core: a 6–12-month tilt does not belong in a 10-year simulation.
+
+## 2026-12-22: Homepage centred on the wealth plan; one-page plan report
+
+- The homepage now leads with the 6-step plan journey (risk profile → balance sheet → goal split → goal
+  probability → portfolio check-up → plan report), then "this quarter's market" (latest approved SoiVí view and
+  the five indicator lights), then product comparisons. Rate tables stay, retitled as "choose products".
+- Navigation is grouped by job: Plan / Markets / Choose products / Learn / Transparency.
+- New `/bao-cao-ke-hoach`: a printable one-page report (risk level, Core and Satellite allocation in VND, goal
+  probability from the same Monte Carlo as `/muc-tieu`, stress scenarios, where to act, when to review). It runs
+  in the browser only; nothing is sent or stored, in line with the 2026-11-07 legal position.
+- Wording avoids "tư vấn"/advice; every planning page keeps the "not personal advice" disclaimer.
