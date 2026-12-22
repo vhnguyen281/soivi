@@ -1765,3 +1765,39 @@ The site follows the device's light/dark setting, and a header button lets the v
 `localStorage` (`soivi-theme`). Light uses direction A's palette (ivory `#f7f5f0`, ink `#1a1f2b`, moss green `#1f5e4a`)
 with direction C's fonts, so switching never reflows text. C's pale gold maps to moss green in light, since gold on
 ivory fails contrast. A tiny head script sets `<html data-theme>` before first paint; without JS the site is dark.
+
+## 2026-12-22 — Phase 2 roadmap: user-facing wealth tools
+
+After Phase 1 and VNCMA, soivi builds public, asset-class-level versions of the tools banks are building for their
+CIO Offices: risk profile and goal calculator (F1), portfolio check-up with Vietnamese stress scenarios (F2), market
+indicator board (F5), a quarterly "Soivi View" house view (F3), model portfolios linked to Phase 1 comparisons (F4)
+and product risk scores (F6). Order: F1 → F2 → F5 → F3 → F4 → F6. No security- or fund-level advice to individuals
+without a licensed partner; F1/F2 first versions keep no personal data on the server. Details in
+`docs/roadmap/phase2-wealth-tools.md`, prompts in `docs/roadmap/phase2-prompts.md`.
+
+## 2026-12-22 — Phase 2 plan agreed (P2-0)
+
+The owner accepted every recommendation in `docs/roadmap/phase2-plan.md` §5 on 2026-12-22 ("theo đề xuất, giữ tiếng
+Việt"). `docs/roadmap/phase2-prompts.md` was rewritten to match.
+
+1. **F1 and F2 stay in the browser (TypeScript).** No `core/planning/risk_profile.py` or `goals.py`, and no
+   `POST /planning/...` API, because sending answers to the server would break the 2026-11-07 legal position.
+   Server-side code is limited to published, approved data (stress scenarios).
+2. **Existing slugs stay:** `/ho-so-rui-ro`, `/muc-tieu`. F1 is an upgrade of these pages, not a rewrite.
+3. **Third axis "knowledge and experience"** can only lower the risk level (little experience caps it at 3), never
+   raise it.
+4. **F2 is its own page, `/kham-danh-muc`**, linked to `/bang-can-doi`.
+5. **Stress scenarios:** 2022 is computed from our monthly series; 2008 and 2011 are entered by hand with a source
+   per number and an "ước tính" label; 2018 is added if the data covers it. Approved sets are stored in
+   `stress_scenario_set` (append-only, like `cma_portfolio_set`).
+6. **F5 indicators are approved monthly** in the review app, together with the VNCMA approval, and stored in
+   `indicator_release`.
+7. **Vietnamese slugs:** F5 `/chi-bao-thi-truong`, F3 `/goc-nhin-soivi`.
+8. **F3 is written by the owner each quarter.** The system gives the frame and the figures; no LLM draft in the first
+   version.
+9. **F4 Satellite** tilts each class by at most ±5 percentage points following F3, inside the `portfolios.yaml`
+   bounds. No new table: payload version 2 of `cma_portfolio_set`.
+10. **F6 is deferred** until a fresh legal opinion, since scoring named products is a "revisit" condition of the
+    2026-11-07 legal position.
+
+No placeholder market assumptions are needed: VNCMA 2027.1 is published. API paths keep the project's no-`/v1` style.
