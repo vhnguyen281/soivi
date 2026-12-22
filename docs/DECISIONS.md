@@ -1829,3 +1829,28 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
    refuses answers given to another version. A malformed file fails the build and the tests (unknown axis or bias,
    negative weight, not five options, duplicate id, a rule question missing, an axis with no weight).
 5. **Wording and thresholds are a first version** for the owner's review, not validated against outcomes.
+
+## 2026-12-22 — Goal tool: P90, a yearly band and the required return (Phase 2, P2-2)
+
+`/muc-tieu` (`web/lib/goals.ts`, `web/components/GoalPlanner.tsx`); still browser-only.
+
+1. **P90.** Each outcome now carries the 90th percentile of the final value, next to P10 and the median. The table
+   adds "Trường hợp tốt (90%)" and each portfolio's expected return a year.
+2. **Yearly band.**
+   - The base run records every year end, so the P10–P50–P90 band per year comes from the same paths as the table:
+     no extra simulation, and the last year equals the table's figures exactly.
+   - The chart shows one portfolio at a time: the one suggested by the questionnaire (`?p=`), else the middle one.
+     A selector switches between them.
+   - The chart draws a shaded P10–P90 area, the median line and a dashed goal line, all in money of each year, with
+     a table of the same figures underneath.
+   - Still no yearly gains or losses (planning-workflow framing for loss-averse users).
+3. **Required return.**
+   - `requiredReturn()` finds, by bisection, the steady return a year that lands the plan exactly on the goal in
+     goal-year money: monthly compounding, the same contribution timing and yearly raise as the simulation.
+   - It is deterministic: the bar a portfolio's expected return has to clear, not a chance.
+   - Cases:
+     - **met:** the savings and contributions alone reach the goal;
+     - **unreachable:** it would need more than 50% a year, and the page suggests adding more, allowing more time or
+       a smaller goal.
+4. **Cost:** recording year ends adds about 2.5 MB of memory at 40 years per portfolio during the base run. No
+   noticeable change in run time.

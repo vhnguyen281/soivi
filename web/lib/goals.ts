@@ -10,6 +10,9 @@
  * the end of every month (raised by `contributionGrowth` each year). So one simulation answers both
  * "what is the chance?" and "how much a month for an 80% chance?" (a quantile of (goal - A*growth)/annuity).
  * A seeded generator makes the same inputs give the same answer.
+ *
+ * Phase 2 (P2-2) adds the 90th percentile, a yearly P10–P50–P90 band from the same base paths (no extra run), and
+ * the deterministic return a year the plan needs (`requiredReturn`).
  */
 
 export type PortfolioInput = {
@@ -34,13 +37,18 @@ export type Outcome = {
   probability: number; // 0..1
   median: number;
   p10: number; // 10th percentile of the final value
+  p90: number; // 90th percentile of the final value
   monthlyFor80: number; // monthly contribution for an 80% chance (0 if already met)
 };
+
+/** Value at the end of a year, in money of that year: 10th, 50th and 90th percentiles over the paths. */
+export type BandPoint = { year: number; p10: number; p50: number; p90: number };
 
 export type PortfolioResult = {
   id: string;
   name: string;
   base: Outcome;
+  band: BandPoint[]; // year 0 (today) to the goal year, from the base paths
   adverse: Outcome;
   favourable: Outcome;
 };
@@ -98,7 +106,8 @@ export function simulatePaths(
   contributionGrowth: number,
   seed: number,
   paths = PATHS,
-): { growth: Float64Array; annuity: Float64Array } {
+  recordYears = false,
+): Sims {
   const months = Math.max(1, Math.round(years * 12));
   const mu = Math.log(1 + expectedReturn / 100) / 12;
   const sd = volatility / 100 / Math.sqrt(12);
@@ -106,6 +115,13 @@ export function simulatePaths(
   const z = normals(rng(seed));
   const growth = new Float64Array(paths);
   const annuity = new Float64Array(paths);
+  const yearsOut = Math.floor(months / 12);
+  const yearly = recordYears
+    ? {
+        growth: Array.from({ length: yearsOut }, () => new Float64Array(paths)),
+        annuity: Array.from({ length: yearsOut }, () => new Float64Array(paths)),
+      }
+    : undefined;
   for (let p = 0; p < paths; p++) {
     let value = 1; // growth of 1 VND held from today
     let fund = 0; // value of the contributions so far, per 1 VND of first-year contribution
@@ -115,17 +131,77 @@ export function simulatePaths(
       const factor = Math.exp(mu + sd * z());
       value *= factor;
       fund = fund * factor + contribution;
+      if (yearly && (m + 1) % 12 === 0) {
+        yearly.growth[(m + 1) / 12 - 1][p] = value;
+        yearly.annuity[(m + 1) / 12 - 1][p] = fund;
+      }
     }
     growth[p] = value;
     annuity[p] = fund;
   }
-  return { growth, annuity };
+  return yearly ? { growth, annuity, yearly } : { growth, annuity };
 }
 
-export function outcome(
-  input: GoalInput,
-  sims: { growth: Float64Array; annuity: Float64Array },
-): Outcome {
+/** Per-path growth of 1 VND held and value of 1 VND contributed monthly; optionally at every year end. */
+export type Sims = {
+  growth: Float64Array;
+  annuity: Float64Array;
+  yearly?: { growth: Float64Array[]; annuity: Float64Array[] }; // index y-1 = end of year y
+};
+
+/** P10–P50–P90 of the plan's value at each year end, from recorded paths. Year 0 is today's savings. */
+export function band(input: Pick<GoalInput, "savings" | "monthly">, sims: Sims): BandPoint[] {
+  if (!sims.yearly) throw new Error("band needs paths recorded with recordYears");
+  const points: BandPoint[] = [{ year: 0, p10: input.savings, p50: input.savings, p90: input.savings }];
+  sims.yearly.growth.forEach((g, i) => {
+    const a = sims.yearly!.annuity[i];
+    const values = Array.from(g, (gp, p) => input.savings * gp + input.monthly * a[p]).sort((x, y) => x - y);
+    points.push({ year: i + 1, p10: quantile(values, 0.1), p50: quantile(values, 0.5), p90: quantile(values, 0.9) });
+  });
+  return points;
+}
+
+export type RequiredReturn =
+  | { status: "ok"; rate: number } // percent a year
+  | { status: "met" } // the savings and contributions reach the goal with no return at all
+  | { status: "unreachable" }; // would need more than MAX_REQUIRED_RETURN a year
+
+export const MAX_REQUIRED_RETURN = 50; // percent a year: beyond this the answer is "not reachable"
+
+/** Value at the goal date with a steady return of `rate` percent a year (monthly compounding). */
+export function futureValue(input: Omit<GoalInput, "goal" | "inTodaysMoney" | "inflation">, rate: number): number {
+  const months = Math.max(1, Math.round(input.years * 12));
+  const factor = Math.pow(1 + rate / 100, 1 / 12);
+  const step = 1 + input.contributionGrowth / 100;
+  let value = input.savings;
+  let contribution = input.monthly;
+  for (let m = 0; m < months; m++) {
+    if (m > 0 && m % 12 === 0) contribution *= step;
+    value = value * factor + contribution;
+  }
+  return value;
+}
+
+/**
+ * The steady return a year that makes the plan land exactly on the goal (in goal-year money), by bisection.
+ * The value grows with the rate, so the root is unique. No randomness: this is the bar a portfolio's expected
+ * return has to clear, not a chance.
+ */
+export function requiredReturn(input: GoalInput): RequiredReturn {
+  const goal = nominalGoal(input);
+  if (futureValue(input, 0) >= goal) return { status: "met" };
+  if (futureValue(input, MAX_REQUIRED_RETURN) < goal) return { status: "unreachable" };
+  let lo = 0;
+  let hi = MAX_REQUIRED_RETURN;
+  for (let k = 0; k < 60; k++) {
+    const mid = (lo + hi) / 2;
+    if (futureValue(input, mid) >= goal) hi = mid;
+    else lo = mid;
+  }
+  return { status: "ok", rate: (lo + hi) / 2 };
+}
+
+export function outcome(input: GoalInput, sims: Sims): Outcome {
   const goal = nominalGoal(input);
   const finals: number[] = [];
   const needed: number[] = [];
@@ -142,18 +218,22 @@ export function outcome(
     probability: hits / sims.growth.length,
     median: quantile(finals, 0.5),
     p10: quantile(finals, 0.1),
+    p90: quantile(finals, 0.9),
     monthlyFor80: quantile(needed, TARGET_PROBABILITY),
   };
 }
 
 export function plan(input: GoalInput, portfolios: PortfolioInput[], seed = 2027): PortfolioResult[] {
   return portfolios.map((p, i) => {
-    const run = (shift: number, k: number) =>
-      outcome(input, simulatePaths(p.expectedReturn + shift, p.volatility, input.years, input.contributionGrowth, seed + 97 * i + k));
+    const sims = (shift: number, k: number, record = false) =>
+      simulatePaths(p.expectedReturn + shift, p.volatility, input.years, input.contributionGrowth, seed + 97 * i + k, PATHS, record);
+    const run = (shift: number, k: number) => outcome(input, sims(shift, k));
+    const base = sims(0, 0, true); // the base run also records year ends, for the band
     return {
       id: p.id,
       name: p.name,
-      base: run(0, 0),
+      base: outcome(input, base),
+      band: band(input, base),
       adverse: run(p.scenarioShift.adverse, 1),
       favourable: run(p.scenarioShift.favourable, 2),
     };

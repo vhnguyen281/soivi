@@ -2,7 +2,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { nominalGoal, outcome, plan, quantile, rng, scenarioShift, simulatePaths, type GoalInput } from "../lib/goals.ts";
+import {
+  band,
+  futureValue,
+  MAX_REQUIRED_RETURN,
+  nominalGoal,
+  outcome,
+  plan,
+  quantile,
+  requiredReturn,
+  rng,
+  scenarioShift,
+  simulatePaths,
+  type GoalInput,
+} from "../lib/goals.ts";
 
 const base: GoalInput = {
   goal: 1_000_000_000,
@@ -66,4 +79,73 @@ test("scenarios move the chance the right way, and plans are repeatable", () => 
   );
   assert.deepEqual(shift, { adverse: -1, favourable: 1 });
   assert.equal(quantile([1, 2, 3, 4, 5], 0.5), 3);
+});
+
+// ---- Phase 2 (P2-2): P90, yearly band, required return ----
+
+const portfolio = { id: "bal", name: "Cân bằng", expectedReturn: 8, volatility: 9, scenarioShift: { adverse: -1, favourable: 1 } };
+
+test("P90 sits above the median and P10 below", () => {
+  const [r] = plan(base, [portfolio]);
+  assert.ok(r.base.p10 < r.base.median && r.base.median < r.base.p90);
+});
+
+test("the yearly band runs from today to the goal year and ends on the base outcome", () => {
+  const [r] = plan(base, [portfolio]);
+  assert.equal(r.band.length, base.years + 1);
+  assert.deepEqual(r.band[0], { year: 0, p10: base.savings, p50: base.savings, p90: base.savings });
+  for (const b of r.band) assert.ok(b.p10 <= b.p50 && b.p50 <= b.p90, `year ${b.year}`);
+  // Same base paths, so the last year matches the table exactly.
+  const last = r.band[base.years];
+  assert.equal(last.p50, r.base.median);
+  assert.equal(last.p10, r.base.p10);
+  assert.equal(last.p90, r.base.p90);
+  // With contributions the middle outcome keeps rising, and the spread widens with time.
+  for (let y = 1; y <= base.years; y++) {
+    assert.ok(r.band[y].p50 > r.band[y - 1].p50);
+    assert.ok(r.band[y].p90 - r.band[y].p10 > r.band[y - 1].p90 - r.band[y - 1].p10);
+  }
+});
+
+test("band refuses paths recorded without year ends", () => {
+  assert.throws(() => band(base, simulatePaths(8, 9, 5, 0, 1, 10)));
+});
+
+test("required return: a textbook case, a contributions case and its round trip", () => {
+  // 100 doubling to 200 in 10 years with nothing added: 2^(1/10) - 1.
+  const lump: GoalInput = { ...base, goal: 200, savings: 100, monthly: 0 };
+  const r = requiredReturn(lump);
+  assert.equal(r.status, "ok");
+  if (r.status === "ok") assert.ok(Math.abs(r.rate - (Math.pow(2, 0.1) - 1) * 100) < 1e-6);
+
+  const r2 = requiredReturn(base);
+  assert.equal(r2.status, "ok");
+  if (r2.status === "ok") {
+    assert.ok(Math.abs(futureValue(base, r2.rate) - nominalGoal(base)) / nominalGoal(base) < 1e-6);
+    // A goal in today's money needs a higher nominal return.
+    const r3 = requiredReturn({ ...base, inTodaysMoney: true });
+    assert.ok(r3.status === "ok" && r3.rate > r2.rate);
+  }
+});
+
+test("required return matches the zero-volatility simulation", () => {
+  const r = requiredReturn(base);
+  assert.equal(r.status, "ok");
+  if (r.status !== "ok") return;
+  const sims = simulatePaths(r.rate, 0, base.years, 0, 1, 1);
+  const value = base.savings * sims.growth[0] + base.monthly * sims.annuity[0];
+  assert.ok(Math.abs(value - base.goal) / base.goal < 1e-6);
+});
+
+test("required return: already met, unreachable, and the edges", () => {
+  assert.deepEqual(requiredReturn({ ...base, goal: 100_000_000 }), { status: "met" });
+  // Exactly covered by money put in: met, no return needed.
+  assert.deepEqual(requiredReturn({ ...base, goal: 200_000_000 + 5_000_000 * 120 }), { status: "met" });
+  assert.deepEqual(requiredReturn({ ...base, goal: 1e15 }), { status: "unreachable" });
+  // Just inside the cap is still solvable.
+  const edge = { ...base, goal: futureValue(base, MAX_REQUIRED_RETURN - 0.01) };
+  const r = requiredReturn(edge);
+  assert.ok(r.status === "ok" && Math.abs(r.rate - (MAX_REQUIRED_RETURN - 0.01)) < 1e-6);
+  // Nothing saved and nothing added can never reach a positive goal.
+  assert.deepEqual(requiredReturn({ ...base, savings: 0, monthly: 0 }), { status: "unreachable" });
 });
