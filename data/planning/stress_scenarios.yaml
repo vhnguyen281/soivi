@@ -1,0 +1,101 @@
+# Historical stress scenarios for the portfolio check-up (Phase 2, P2-3; DECISIONS 2026-12-22).
+# Read by core/planning/stress.py. A named reviewer approves the computed set in the review app
+# (/planning/stress); the approved payload is stored in stress_scenario_set (append-only).
+#
+# A shock is the total return of an asset class over the scenario window, in VND, percent.
+# All classes take the same window, so the shocks happen together, as they did.
+#
+# method: data    computed from our monthly total-return series (core/cma/series.py). A class
+#                 needs every month of the window, else it has no shock ("không đủ dữ liệu").
+# method: manual  entered by hand. Every shock needs percent, source (a URL) and retrieved (the
+#                 date it was read). Manual shocks are always shown as "ước tính" (estimate).
+#                 A class not listed has no shock and is left out of the stress result, which
+#                 then says how much of the portfolio it could not cover.
+#
+# real_estate never has a shock: the check-up records property but does not stress it.
+# Bump `version` for any change; an approved version cannot be approved again.
+
+version: "1"
+
+scenarios:
+  - id: "2008"
+    name_vi: "Khủng hoảng tài chính 2008"
+    name_en: "2008 financial crisis"
+    from: "2008-01"
+    to: "2008-12"
+    method: manual
+    note_vi: >-
+      Năm lạm phát 23% và khủng hoảng toàn cầu. Dữ liệu tháng của SoiVí chưa phủ năm này, nên
+      chỉ có cổ phiếu và tiền gửi; vàng, USD, trái phiếu và tài sản nước ngoài để trống.
+    shocks:
+      eq_large:
+        percent: -65.95
+        source: https://dataen.vdsc.com.vn/2009/01/market-year-takes-investors-for-ride-36-65366.htm
+        retrieved: "2026-12-22"
+        note: "VN-Index cả năm 2008 (đóng cửa 315,62 điểm). Chưa có VN30, dùng VN-Index thay."
+      eq_midsmall:
+        percent: -65.95
+        source: https://dataen.vdsc.com.vn/2009/01/market-year-takes-investors-for-ride-36-65366.htm
+        retrieved: "2026-12-22"
+        note: "Dùng VN-Index thay; HaSTC-Index giảm tương đương (khoảng 67%, Nhân Dân)."
+      cash_vnd:
+        percent: 12.0
+        source: https://vneconomy.vn/8-nam-thang-tram-lai-suat.htm
+        retrieved: "2026-12-22"
+        note: "Trần lãi suất huy động 12%/năm từ 26/02/2008; nhiều ngân hàng trả cao hơn giữa năm. Lấy mức trần làm ước tính thận trọng."
+
+  - id: "2011"
+    name_vi: "Lạm phát cao và phá giá 2011"
+    name_en: "2011 inflation and devaluation"
+    from: "2011-01"
+    to: "2011-12"
+    method: manual
+    note_vi: >-
+      Lạm phát 18,6%, VND phá giá 9,3% một lần vào tháng 2, cổ phiếu vừa và nhỏ giảm gần một
+      nửa. Trái phiếu để trống vì không có nguồn đáng tin.
+    shocks:
+      eq_large:
+        percent: -27.46
+        source: https://vir.com.vn/market-ends-2011-on-a-calm-note-11664.html
+        retrieved: "2026-12-22"
+        note: "VN-Index cả năm 2011. Chưa có VN30, dùng VN-Index thay."
+      eq_midsmall:
+        percent: -48.6
+        source: https://vir.com.vn/market-ends-2011-on-a-calm-note-11664.html
+        retrieved: "2026-12-22"
+        note: "HNX-Index cả năm 2011, đại diện cho cổ phiếu vừa và nhỏ."
+      cash_vnd:
+        percent: 14.0
+        source: https://thuvienphapluat.vn/van-ban/Tien-te-Ngan-hang/Circular-No-30-2011-TT-NHNN-providing-for-the-maximum-interest-rate-applicable-130369.aspx
+        retrieved: "2026-12-22"
+        note: "Trần lãi suất tiền gửi 14%/năm (Thông tư 02/2011 và 30/2011). Lấy mức trần làm ước tính."
+      usd:
+        percent: 10.0
+        source: https://vneconomy.vn/ty-gia-binh-quan-lien-ngan-hang-hoan-tat-mot-nam-ke-thang.htm
+        retrieved: "2026-12-22"
+        note: "Tỷ giá bình quân liên ngân hàng 18.932 đầu năm (tienphong.vn, 11/02/2011) lên 20.828 cuối năm. Lãi tiền gửi USD bỏ qua."
+      gold:
+        percent: 22.8
+        source: https://www.gold.org/sites/default/files/GDT_Q4_2011.pdf
+        retrieved: "2026-12-22"
+        note: "Vàng thế giới +11,6% theo USD (giá chốt London cuối năm, WGC) cộng VND mất giá 10%: 1,116 × 1,100 − 1. Vàng SJC trong nước tăng khoảng 15%."
+      eq_global:
+        percent: 12.3
+        source: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSPX.html
+        retrieved: "2026-12-22"
+        note: "S&P 500 kể cả cổ tức +2,1% theo USD (Damodaran) cộng VND mất giá 10%: 1,021 × 1,100 − 1."
+
+  - id: "2022"
+    name_vi: "Thị trường điều chỉnh 2022"
+    name_en: "2022 market correction"
+    from: "2022-01"
+    to: "2022-12"
+    method: data
+    note_vi: >-
+      Lãi suất tăng nhanh, khủng hoảng trái phiếu doanh nghiệp, cổ phiếu giảm mạnh. Tính từ dữ
+      liệu tháng của SoiVí.
+    notes:
+      corp_bond: >-
+        Tính từ giá trị tài sản ròng của các quỹ trái phiếu mở, vốn được làm mượt. Người giữ trực
+        tiếp trái phiếu của doanh nghiệp gặp khó năm 2022 có thể đã lỗ nặng hơn nhiều.
+      gov_bond: "Giá thị trường của trái phiếu Chính phủ kỳ hạn 10 năm, tính lại từ đường cong lợi suất HNX khi lãi suất tăng. Người giữ trái phiếu đến đáo hạn không lỗ chừng này."

@@ -12,7 +12,7 @@ const PATH = "/lap-ke-hoach";
 const TEXT = {
   vi: {
     title: "Hành trình lập kế hoạch",
-    hand: "Năm bước, theo quy trình của người tư vấn tài chính.",
+    hand: "Sáu bước, theo quy trình của người tư vấn tài chính.",
     intro:
       "Từ biết mình là ai đến theo dõi mỗi năm. Mọi công cụ chạy trên trình duyệt của bạn; SoiVí không lưu con số nào.",
     steps: [
@@ -20,6 +20,7 @@ const TEXT = {
       ["sheet", "/bang-can-doi", "Lập bảng cân đối kinh tế", "Tài sản, nợ, thu nhập tương lai và mọi nghĩa vụ cả đời trên một trang.", "số dư tài khoản, khoản nợ, thu nhập, chi tiêu", 10],
       ["split", "/phan-bo-theo-muc-tieu", "Chia tài sản theo mục tiêu", "Ba phần: dự phòng, từng mục tiêu, tăng trưởng.", "tổng tài sản đầu tư được, các mục tiêu", 5],
       ["goal", "/muc-tieu", "Kiểm tra khả năng đạt mục tiêu", "Mỗi danh mục cho bạn bao nhiêu phần trăm cơ hội, kể cả khi thị trường xấu.", "một mục tiêu, số tiền góp mỗi tháng", 3],
+      ["checkup", "/kham-danh-muc", "Khám danh mục đang có", "Tập trung vào đâu, lệch bao xa so với danh mục mẫu, và có thể giảm bao nhiêu trong một năm xấu như 2008, 2011, 2022.", "giá trị từng khoản đầu tư đang có", 5],
       ["monitor", "/bang-can-doi", "Theo dõi và điều chỉnh mỗi năm", "Lưu kết quả mỗi lần xem lại, biết khi nào cần tái cân bằng.", "file dữ liệu lần trước (nếu có)", 5],
     ] as const,
     base: "Nền móng của hành trình",
@@ -33,13 +34,14 @@ const TEXT = {
   },
   en: {
     title: "The planning journey",
-    hand: "Five steps, the way a financial planner works.",
+    hand: "Six steps, the way a financial planner works.",
     intro: "From knowing yourself to a yearly check-up. Every tool runs in your browser; SoiVí stores nothing.",
     steps: [
       ["risk", "/ho-so-rui-ro", "Know how much risk you can take", "Thirteen questions about your situation, comfort and experience; suggests a model portfolio.", "nothing", 3],
       ["sheet", "/bang-can-doi", "Build your economic balance sheet", "Assets, debts, future income and lifetime obligations on one page.", "balances, debts, income, spending", 10],
       ["split", "/phan-bo-theo-muc-tieu", "Split your money by goal", "Three parts: reserve, each goal, growth.", "investable assets, your goals", 5],
       ["goal", "/muc-tieu", "Check your chance of reaching a goal", "How likely each portfolio gets you there, even in bad markets.", "a goal, a monthly amount", 3],
+      ["checkup", "/kham-danh-muc", "Check up the portfolio you hold", "Where it is concentrated, how far it drifts from the model portfolio, and how much it could fall in a bad year like 2008, 2011 or 2022.", "the value of each holding", 5],
       ["monitor", "/bang-can-doi", "Monitor and adjust every year", "Save each review and know when to rebalance.", "last time's data file (if any)", 5],
     ] as const,
     base: "Foundations",

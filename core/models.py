@@ -793,6 +793,24 @@ class CmaPortfolioSet(Base):
     payload_sha256: Mapped[str] = mapped_column(String(64))
 
 
+class StressScenarioSet(Base):
+    """Historical stress scenarios for the portfolio check-up (Phase 2, P2-3), approved by a
+    named reviewer. Immutable: one row per config version. Append-only."""
+
+    __tablename__ = "stress_scenario_set"
+    __table_args__ = (CheckConstraint("length(trim(approved_by)) > 0", name="reviewer_required"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version: Mapped[str] = mapped_column(String(32), unique=True)
+    release_id: Mapped[int] = mapped_column(ForeignKey("cma_release.id"), index=True)
+    config_sha256: Mapped[str] = mapped_column(String(64))
+    code_version: Mapped[str] = mapped_column(String(64))
+    approved_by: Mapped[str] = mapped_column(String(128))
+    approved_at: Mapped[dt.datetime] = mapped_column(TZDateTime, server_default=func.now())
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    payload_sha256: Mapped[str] = mapped_column(String(64))
+
+
 # ------------------------------------------------------------------ card images
 
 

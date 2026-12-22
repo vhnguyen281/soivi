@@ -261,6 +261,45 @@ def create_app(
         background.add_task(notify_site, settings)
         return Response(status_code=204, headers={"HX-Redirect": f"/vncma/portfolios/{version}"})
 
+    # ------------------------------------------------------------------ stress scenarios
+
+    @app.get("/planning/stress", response_class=HTMLResponse)
+    def planning_stress(request: Request, user: Reviewer, session: DB) -> HTMLResponse:
+        """Stress scenarios computed now from the config, and whether that version is approved."""
+        from core.planning.stress import StressError, approved, draft, load_config
+
+        cfg = load_config()
+        row = approved(session, cfg.version)
+        error = None
+        doc = row.payload if row else None
+        if doc is None:
+            try:
+                doc = draft(session, cfg)
+            except (StressError, ValueError) as exc:
+                error = str(exc)
+        return render(
+            request,
+            "planning_stress.html",
+            view={"version": cfg.version, "approved": row, "doc": doc, "error": error},
+            user=user,
+        )
+
+    @app.post("/planning/stress/approve", dependencies=[Write])
+    def planning_stress_approve(
+        user: Reviewer,
+        session: DB,
+        background: BackgroundTasks,
+        reviewer_name: Annotated[str, Form()] = "",
+    ) -> Response:
+        from core.planning.stress import StressError, approve
+
+        try:
+            approve(session, reviewer_name)
+        except StressError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        background.add_task(notify_site, settings)  # the check-up page rebuilds
+        return Response(status_code=204, headers={"HX-Redirect": "/planning/stress"})
+
     # ------------------------------------------------------------------ card pictures
 
     @app.get("/cards/images", response_class=HTMLResponse)

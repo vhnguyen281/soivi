@@ -257,3 +257,22 @@ export type FundStats = {
   method: string;
   disclaimer: { vi: string; en: string };
 };
+
+// GET /planning/stress-scenarios/latest: approved historical scenarios for the portfolio check-up.
+export type StressShock = {
+  asset_class: string;
+  percent: string | null; // total return over the window, VND, percent
+  estimate: boolean; // entered by hand from a public source
+  source: string | null;
+  retrieved: string | null;
+  note: string;
+};
+export type StressScenarioSet = {
+  version: string;
+  release: string;
+  as_of: string;
+  approved_by: string;
+  approved_at: string;
+  scenarios: { id: string; name: string; name_en: string; start: string; end: string; method: string; note: string; shocks: StressShock[] }[];
+  disclaimer: { vi: string; en: string };
+};

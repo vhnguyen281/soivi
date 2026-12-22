@@ -373,6 +373,45 @@ class ModelPortfoliosOut(Model):
     disclaimer: dict[str, str]
 
 
+class StressShock(Model):
+    asset_class: str
+    percent: Decimal | None = Field(
+        description="Total return over the window, VND, percent; null = no figure"
+    )
+    estimate: bool = Field(
+        description="Entered by hand from a public source, not from SoiVí's monthly data"
+    )
+    source: str | None
+    retrieved: str | None
+    note: str
+
+
+class StressScenario(Model):
+    id: str
+    name: str
+    name_en: str
+    start: str = Field(description="First month of the window, YYYY-MM")
+    end: str = Field(description="Last month of the window, YYYY-MM")
+    method: str
+    note: str
+    shocks: list[StressShock]
+
+
+class StressScenariosOut(Model):
+    """Historical stress scenarios approved for the portfolio check-up (asset-class level)."""
+
+    version: str
+    release: str
+    as_of: dt.date
+    config_sha256: str
+    approved_by: str
+    approved_at: dt.datetime
+    payload_sha256: str
+    classes: list[str]
+    scenarios: list[StressScenario]
+    disclaimer: dict[str, str]
+
+
 class FundRow(Model):
     """Derived figures for one fund (percent per year; null = not enough history)."""
 

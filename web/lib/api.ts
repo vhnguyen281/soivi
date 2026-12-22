@@ -14,6 +14,7 @@ import type {
   SavingsRate,
   FundStats,
   ModelPortfolios,
+  StressScenarioSet,
   Vncma,
 } from "./types";
 
@@ -159,6 +160,19 @@ export async function getModelPortfolios(): Promise<ModelPortfolios | null> {
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Soivi API portfolios answered HTTP ${res.status}`);
   return (await res.json()) as ModelPortfolios;
+}
+
+/** The latest approved stress scenarios for the portfolio check-up, or null before the first approval. */
+export async function getStressScenarios(): Promise<StressScenarioSet | null> {
+  "use cache";
+  cacheLife("soivi");
+  cacheTag(TAG);
+  const res = await fetch(`${API_URL}/planning/stress-scenarios/latest`, {
+    headers: apiHeaders({ "Cache-Control": "no-cache" }),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Soivi API stress scenarios answered HTTP ${res.status}`);
+  return (await res.json()) as StressScenarioSet;
 }
 
 /** The latest approved fund statistics by group, or null before the first approval. */

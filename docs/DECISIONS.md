@@ -1854,3 +1854,37 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
        a smaller goal.
 4. **Cost:** recording year ends adds about 2.5 MB of memory at 40 years per portfolio during the base run. No
    noticeable change in run time.
+
+## 2026-12-22: Portfolio check-up and stress scenarios (P2-3, F2)
+
+- **Page:** `/kham-danh-muc` (vi/en), step 5 of the planning journey. It runs in the browser
+  (`web/lib/checkup.ts`); nothing the visitor types is sent anywhere. It can take holdings from
+  the balance sheet the visitor saved on `/bang-can-doi`. Listed stocks are taken as large caps;
+  the home, a business stake and "other" are left out. It accepts `?level=` from the quiz.
+- **Groups:** deposits and cash, bonds (government and corporate folded together), large caps,
+  mid/small caps, gold, USD and foreign equities. Property is recorded as a share of the total,
+  but it stays outside the invested part and is never stressed.
+- **Concentration:** HHI over the groups, shown as "worth N equal groups".
+- **Fixed public thresholds:**
+  - a risky group above 50%;
+  - a single market holding above 30%;
+  - property above 60% of the total;
+  - cash above 50% at level 3 or higher;
+  - drift of 10pp or more from the model portfolio of the chosen level.
+- **Stress scenarios:**
+  - **Config:** `data/planning/stress_scenarios.yaml`; code in `core/planning/stress.py`.
+  - **Shock definition:** a class's total return over the window, in VND.
+  - **2022 (data):** computed from SoiVí monthly series. A class needs every month of the window,
+    otherwise there is no figure; never filled.
+  - **2008 and 2011 (manual):** every figure has a source URL and the date it was read, and is
+    always labelled "ước tính".
+  - **2018:** skipped, because gold, USD and global equities do not cover it.
+  - **Missing figures:** a class without a figure counts as unchanged. The "có số liệu" share is
+    shown next to every result, and the model portfolio is stressed the same way for comparison.
+- **Publication:**
+  - **Table:** new `stress_scenario_set`. It is append-only (trigger), with a named reviewer,
+    `approved_at` and the payload SHA-256, and it references the VNCMA release.
+  - **Approval:** the set is approved in the review app at `/planning/stress`. One row per config
+    `version`; to change a figure, bump the version.
+  - **API:** `GET /planning/stress-scenarios/latest` and `/{version}`. The site shows the
+    scenario section only after an approval.

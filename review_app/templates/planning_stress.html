@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Kịch bản stress v{{ view.version }}{% endblock %}
+{% block content %}
+{% set doc = view.doc %}
+<h1>Kịch bản stress v{{ view.version }}
+  {% if doc %}<small>VNCMA {{ doc.release }} · dữ liệu đến {{ doc.as_of }}</small>{% endif %}</h1>
+<p class="meta">
+  {% if view.approved %}
+  <span class="status s-approved">Đã duyệt</span> bởi <b>{{ view.approved.approved_by }}</b> lúc {{ view.approved.approved_at.strftime("%d/%m/%Y %H:%M") }}
+  {% else %}
+  <span class="status">Bản nháp</span> · tính lúc mở trang từ <code>data/planning/stress_scenarios.yaml</code>
+  {% endif %}
+  {% if doc %}<br><span class="muted">config {{ doc.config_sha256[:12] }}</span>{% endif %}
+</p>
+
+{% if view.error %}
+<p class="status s-rejected">{{ view.error }}</p>
+{% else %}
+{% for s in doc.scenarios %}
+<h2 style="margin-top:1rem">{{ s.name }} <small>{{ s.start }} → {{ s.end }} · {{ "dữ liệu tháng" if s.method == "data" else "nhập tay" }}</small></h2>
+{% if s.note %}<p class="muted">{{ s.note }}</p>{% endif %}
+<table class="grid">
+  <thead><tr><th>Lớp tài sản</th><th class="num">Cú sốc</th><th>Loại</th><th>Nguồn</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+  {% for r in s.shocks %}
+  <tr>
+    <td>{{ r.asset_class }}</td>
+    <td class="num">{% if r.percent is not none %}<b>{{ r.percent }}%</b>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td>{% if r.estimate %}ước tính{% elif r.percent is not none %}dữ liệu{% endif %}</td>
+    <td>{% if r.source and r.source.startswith("http") %}<a href="{{ r.source }}" target="_blank" rel="noopener">nguồn</a> <span class="muted">{{ r.retrieved }}</span>{% elif r.source %}<span class="muted">{{ r.source }}</span>{% endif %}</td>
+    <td class="muted">{{ r.note }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endfor %}
+<p class="muted">{{ doc.disclaimer.vi }}</p>
+
+{% if not view.approved %}
+<h2 style="margin-top:1rem">Duyệt kịch bản stress</h2>
+<p class="muted">Kiểm tra từng số ước tính với nguồn trước khi duyệt. Bất biến sau khi duyệt; muốn sửa thì tăng <code>version</code> trong file cấu hình. Trang khám danh mục sẽ tự cập nhật.</p>
+<form class="actions" hx-post="/planning/stress/approve"
+      hx-confirm="Duyệt kịch bản stress v{{ view.version }}? Không thể hoàn tác.">
+  <label>Họ tên người duyệt <input name="reviewer_name" required style="width:14rem"></label>
+  <button class="ok">Duyệt kịch bản stress</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}
