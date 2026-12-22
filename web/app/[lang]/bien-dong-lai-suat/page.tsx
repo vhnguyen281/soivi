@@ -119,7 +119,7 @@ export default async function MovesPage({ params }: PageProps<"/[lang]/bien-dong
                         <th scope="row">
                           {target ? <Link href={target}>{c.institution.short_name}</Link> : c.institution.short_name}
                         </th>
-                        <td>{localizeLabel(c.label, d.channels)}</td>
+                        <td>{localizeLabel(c.label, d.channels, lang)}</td>
                         <td>
                           {c.kind === "new" ? (
                             <span className="text-muted">{d.moves.new}</span>

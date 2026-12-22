@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { pct, vnd, vndShort, type Lang } from "@/lib/format";
+import { dong, pct, vnd, vndShort, type Lang } from "@/lib/format";
 import { href } from "@/lib/i18n";
 import { fanPaths, fanSummary, monthlyFor, realValue } from "@/lib/lessons";
 
@@ -211,8 +211,8 @@ export function Journey({
           <p>{x.s1.p(pct(inflation, lang))}</p>
           <input type="range" min={1} max={30} value={years} onChange={(e) => setYears(+e.target.value)} aria-label={x.s1.years} />
           <p>
-            {x.s1.r(years)} <span className="map-num map-num--warn text-[40px]">{Math.round(realValue(years, 0, inflation))}đ</span>,{" "}
-            {x.s1.r2} <span className="map-num text-[40px]">{best ? Math.round(realValue(years, best.rate, inflation)) : "—"}đ</span> {x.s1.r3}
+            {x.s1.r(years)} <span className="map-num map-num--warn text-[40px]">{dong(realValue(years, 0, inflation), lang)}</span>,{" "}
+            {x.s1.r2} <span className="map-num text-[40px]">{best ? dong(realValue(years, best.rate, inflation), lang) : "—"}</span> {x.s1.r3}
           </p>
           <Link href={href(lang, "/hoc/lam-phat")}>{x.s1.more} →</Link>
         </Station>
@@ -226,7 +226,7 @@ export function Journey({
                 <input type="range" min={1} max={portfolios.length} value={level} onChange={(e) => setLevel(+e.target.value)} />
               </label>
               <Fan paths={paths} label={x.s2.h} />
-              <p>{x.s2.r(Math.round(fan.low) + "đ", Math.round(fan.high) + "đ", `${Math.round(fan.loss * 100)}%`)}</p>
+              <p>{x.s2.r(dong(fan.low, lang), dong(fan.high, lang), `${Math.round(fan.loss * 100)}%`)}</p>
               <Link href={href(lang, "/danh-muc-mau")}>{x.s2.more} →</Link>
             </>
           ) : (

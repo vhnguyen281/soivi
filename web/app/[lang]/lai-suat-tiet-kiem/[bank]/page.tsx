@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Disclaimer, JsonLd, PageHead, UnverifiedBadge } from "@/components/Chrome";
 import { HistoryChart } from "@/components/HistoryChart";
 import { RatesTable } from "@/components/RatesTable";
+import { institutionName } from "@/lib/banks";
 import { getHistory, getInstitutions, getRates } from "@/lib/api";
 import { bankSlug, type Lang } from "@/lib/format";
 import { absolute, t } from "@/lib/i18n";
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     lang as Lang,
     `/lai-suat-tiet-kiem/${bank}`,
     d.savings.bankTitle(inst.short_name),
-    `${inst.legal_name_vi}. ${d.savings.intro}`,
+    `${institutionName(inst, lang as Lang)}. ${d.savings.intro}`,
   );
 }
 
@@ -85,7 +86,7 @@ async function Bank({ params }: { params: Props["params"] }) {
         }
         intro={
           <>
-            {inst.legal_name_vi}
+            {institutionName(inst, lang)}
             {inst.website ? (
               <>
                 {" · "}

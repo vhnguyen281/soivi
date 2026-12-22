@@ -6,6 +6,7 @@ import {
   cardIdFromSlug,
   cardSlug,
   date,
+  localizeLabel,
   direction,
   isoWeek,
   isLang,
@@ -88,4 +89,13 @@ test("JSON-LD can't break out of its script tag", () => {
 test("languages", () => {
   assert.ok(isLang("vi") && isLang("en"));
   assert.ok(!isLang("fr"));
+});
+
+test("localizeLabel translates channel, term and amount, keeps the product name", () => {
+  const ch = { counter: "Branch", online: "Online" };
+  const label = "Tiết kiệm thường · counter · 12 tháng · từ 10.000.000.000 đ";
+  assert.equal(localizeLabel(label, ch, "en"), "Tiết kiệm thường · Branch · 12 months · from ₫10,000,000,000");
+  assert.equal(localizeLabel("Tiền gửi · online · 1 tháng", ch, "en"), "Tiền gửi · Online · 1 month");
+  assert.equal(localizeLabel("Tiền gửi · online · không kỳ hạn", ch, "en"), "Tiền gửi · Online · Demand");
+  assert.equal(localizeLabel(label, { counter: "Tại quầy" }, "vi"), "Tiết kiệm thường · Tại quầy · 12 tháng · từ 10.000.000.000 đ");
 });

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Disclaimer, JsonLd, UnverifiedBadge } from "@/components/Chrome";
 import { CardArt, SourceStamp } from "@/components/ui";
 import { ReportButton } from "@/components/ReportButton";
+import { institutionName } from "@/lib/banks";
 import { getCard, getCards } from "@/lib/api";
 import { cardIdFromSlug, cardSlug, date, pct, vnd, type Lang } from "@/lib/format";
 import { absolute, t } from "@/lib/i18n";
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     lang as Lang,
     `/the-tin-dung/${cardSlug(found.name, found.id)}`,
     `${found.name}: ${d.cards.fees}`,
-    `${found.institution.legal_name_vi}. ${d.cards.intro}`,
+    `${institutionName(found.institution, lang as Lang)}. ${d.cards.intro}`,
   );
 }
 
@@ -213,7 +214,7 @@ async function Card({ params }: { params: Props["params"] }) {
               {card.unverified ? <UnverifiedBadge lang={lang} /> : null}
             </h1>
             <p className="sv-pcard__issuer">
-              {card.institution.legal_name_vi} · {card.network.toUpperCase()}
+              {institutionName(card.institution, lang)} · {card.network.toUpperCase()}
               {card.tier ? ` · ${card.tier}` : ""}
             </p>
           </div>

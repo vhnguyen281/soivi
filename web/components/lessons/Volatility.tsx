@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import type { ClassStat } from "@/lib/classes";
-import { pct, type Lang } from "@/lib/format";
+import { dong, pct, type Lang } from "@/lib/format";
 import { band80, fanPaths, fanSummary } from "@/lib/lessons";
 
 import { Term } from "../Term";
@@ -83,7 +83,7 @@ export function VolatilityLesson({ lang, classes }: { lang: Lang; classes: Class
       <Step n={2} title={x.s2}>
         <p>{x.p2}</p>
         <Paths paths={paths} label={x.s2} />
-        <p>{x.fan(`${Math.round(fan.low)}đ`, `${Math.round(fan.high)}đ`, `${Math.round(fan.loss * 100)}%`)}</p>
+        <p>{x.fan(dong(fan.low, lang), dong(fan.high, lang), `${Math.round(fan.loss * 100)}%`)}</p>
       </Step>
 
       <Step n={3} title={x.s3}>

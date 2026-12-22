@@ -15,6 +15,11 @@ export function vnd(amount: number, lang: Lang): string {
   }).format(amount);
 }
 
+/** A bare amount in the illustrations ("100 today"): "68đ" / "₫68". */
+export function dong(n: number, lang: Lang): string {
+  return lang === "vi" ? `${Math.round(n)}đ` : `₫${Math.round(n)}`;
+}
+
 /** Short amounts for tables: 1500000 -> "1,5 triệu" / "1.5M". */
 export function vndShort(amount: number, lang: Lang): string {
   const units: [number, string, string][] = [
@@ -103,11 +108,23 @@ export function isoWeek(monday: string): number {
   return 1 + Math.round((thursday.getTime() - firstThursday.getTime()) / (7 * 86_400_000));
 }
 
-/** "Tiết kiệm thường · counter · 12 tháng" -> channel words in the page's language. */
-export function localizeLabel(label: string, channels: Record<string, string>): string {
+/** "Tiết kiệm thường · counter · 12 tháng · từ 1.000.000 đ" -> channel, term and amount words in
+ * the page's language. The product name (the bank's own wording) stays as it is. */
+export function localizeLabel(label: string, channels: Record<string, string>, lang: Lang = "vi"): string {
   return label
     .split(" · ")
-    .map((part) => channels[part] ?? part)
+    .map((part) => {
+      if (channels[part]) return channels[part];
+      if (lang === "vi") return part;
+      const months = /^(\d+) tháng$/.exec(part);
+      if (months) return term(Number(months[1]), 0, lang);
+      const days = /^(\d+) ngày$/.exec(part);
+      if (days) return `${days[1]} day${days[1] === "1" ? "" : "s"}`;
+      if (part === "không kỳ hạn") return term(0, 0, lang);
+      const from = /^từ ([\d.]+) đ$/.exec(part);
+      if (from) return `from ${vnd(Number(from[1].replaceAll(".", "")), lang)}`;
+      return part;
+    })
     .join(" · ");
 }
 

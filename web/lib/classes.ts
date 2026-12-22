@@ -10,3 +10,33 @@ export const CLASS_NAMES: Record<string, { vi: string; en: string }> = {
 };
 
 export type ClassStat = { id: string; name: string; ret: number; vol: number };
+
+// Full English names of every VNCMA class. Approved payloads carry only the Vietnamese name
+// (`name`) and are immutable, so English pages translate here, by class id.
+export const CLASS_FULL_EN: Record<string, string> = {
+  cash_vnd: "VND deposits (12 months)",
+  gov_bond: "Government bonds (10 years)",
+  corp_bond: "Corporate bonds",
+  eq_large: "Large-cap shares (VN30)",
+  eq_midsmall: "Mid and small-cap shares (VNMID, VNSML)",
+  gold: "Gold (world price in VND)",
+  usd: "US dollar",
+  eq_global: "Global shares (S&P 500 in VND)",
+  real_estate: "Residential real estate",
+};
+
+/** A class's name in the page language: the payload's own name in Vietnamese, ours in English. */
+export function className(id: string, vi: string, lang: "vi" | "en"): string {
+  return lang === "vi" ? vi : (CLASS_FULL_EN[id] ?? CLASS_NAMES[id]?.en ?? vi);
+}
+
+// English names of the VNCMA macro inputs (the payload has Vietnamese only).
+export const MACRO_EN: Record<string, string> = {
+  g: "Real GDP growth",
+  pi: "Vietnam inflation (CPI)",
+  pi_us: "US inflation",
+  d: "VND depreciation against the USD",
+  tp: "Term premium (10 years minus 1 year)",
+  r_star: "Neutral real rate (interbank)",
+  r_star_gov: "Short-term real rate of the bond market",
+};

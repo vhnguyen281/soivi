@@ -4,6 +4,7 @@ import Link from "next/link";
 import { JsonLd, PageHead } from "@/components/Chrome";
 import { Icon } from "@/components/ui";
 import { getHouseViews } from "@/lib/api";
+import { className } from "@/lib/classes";
 import { date, type Lang } from "@/lib/format";
 import { href, t } from "@/lib/i18n";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
@@ -92,7 +93,7 @@ function ViewBody({ v, lang }: { v: HouseView; lang: Lang }) {
             <tbody>
               {v.tilts.map((tl) => (
                 <tr key={tl.asset_class}>
-                  <th scope="row">{tl.name}</th>
+                  <th scope="row">{className(tl.asset_class, tl.name, lang)}</th>
                   <td className="whitespace-nowrap">
                     <span aria-hidden="true" style={{ color: MARK_COLOUR[String(tl.tilt)] }}>
                       {MARK[String(tl.tilt)]}

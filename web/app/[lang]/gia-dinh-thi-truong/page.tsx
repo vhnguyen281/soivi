@@ -4,6 +4,7 @@ import Link from "next/link";
 import { JsonLd, PageHead } from "@/components/Chrome";
 import { Badge, Button, Icon } from "@/components/ui";
 import { getVncma } from "@/lib/api";
+import { className, MACRO_EN } from "@/lib/classes";
 import { date, type Lang } from "@/lib/format";
 import { absolute, href, t } from "@/lib/i18n";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
@@ -193,7 +194,7 @@ export default async function VncmaPage({ params }: PageProps<"/[lang]/gia-dinh-
                   {v.classes.map((c) => (
                     <tr key={c.id}>
                       <th scope="row" title={c.formula}>
-                        {c.name}{" "}
+                        {className(c.id, c.name, lang)}{" "}
                         {c.optimizer_default ? null : <Badge>{x.reference}</Badge>}
                         {Number(c.adjustment_pp) !== 0 ? (
                           <Badge tone="gold">{`${x.adjusted} ${num(c.adjustment_pp, lang, 2)}: ${c.adjustment_reason}`}</Badge>
@@ -284,7 +285,7 @@ export default async function VncmaPage({ params }: PageProps<"/[lang]/gia-dinh-
                 <tbody>
                   {Object.entries(v.macro).map(([k, m]) => (
                     <tr key={k}>
-                      <th scope="row">{m.name}</th>
+                      <th scope="row">{lang === "vi" ? m.name : (MACRO_EN[k] ?? m.name)}</th>
                       <td className="text-right tabular-nums">{num(m.value, lang, 2)}</td>
                       <td className="t-small text-muted">{m.derivation}</td>
                     </tr>

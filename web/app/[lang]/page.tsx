@@ -172,7 +172,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                     <li key={`${c.table}-${c.version_id}`} className="flex items-start justify-between gap-4 py-3">
                       <div>
                         <p className="font-semibold">{c.institution.short_name}</p>
-                        <p className="t-small text-muted">{localizeLabel(c.label, d.channels)}</p>
+                        <p className="t-small text-muted">{localizeLabel(c.label, d.channels, lang)}</p>
                         <p className="t-caption text-muted">{date(c.approved_at, lang)}</p>
                       </div>
                       {rate && rate.old != null ? (

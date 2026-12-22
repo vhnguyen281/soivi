@@ -13,7 +13,7 @@
 - **Bảng xếp hạng chỉ dựa trên công thức công khai trong tài liệu này.** Không có vị trí trả tiền, không có tài trợ, không có ngoại lệ.
 - **Chỉ dùng số liệu đã được người duyệt xác nhận**, lấy từ trang web hoặc biểu phí của chính ngân hàng. Số liệu đang chờ duyệt không bao giờ được xếp hạng.
 - **Không đoán.** Nếu thiếu một con số mà công thức cần, sản phẩm được liệt kê riêng là "chưa xếp hạng", kèm lý do.
-- **Mọi thay đổi** về công thức, giả định hay hồ sơ mẫu đều tăng số phiên bản và được ghi ở [Nhật ký thay đổi](#nhật-ký-thay-đổi--changelog).
+- **Mọi thay đổi** về công thức, giả định hay hồ sơ mẫu đều tăng số phiên bản và được ghi ở [Nhật ký thay đổi](#nhật-ký-thay-đổi).
 
 ### 1. Tiết kiệm
 
@@ -175,7 +175,7 @@ Các con số dưới đây là **giả định minh họa**, không phải số
 - **Rankings come only from the public formulas in this document.** No paid placement, no sponsorship, no exceptions.
 - **Only values a human reviewer approved are used,** taken from the bank's own website or fee schedule. Pending values are never ranked.
 - **Nothing is guessed.** If a number the formula needs is missing, the product is listed separately as "not ranked", with the reason.
-- **Every change** to a formula, an assumption or a preset bumps the version and is logged in the [changelog](#nhật-ký-thay-đổi--changelog).
+- **Every change** to a formula, an assumption or a preset bumps the version and is logged in the [changelog](#changelog).
 
 ### 1. Savings
 
@@ -189,7 +189,7 @@ Banks quote **percent per year, simple interest**. For t = n / 12 years:
 
 Example: 100,000,000 VND for 12 months at 6.00% a year → 100,000,000 × 0.06 × 1 = **6,000,000 VND**.
 
-Banks count actual days / 365, so their figure can differ by a few đồng to a few thousand đồng.
+Banks count actual days / 365, so their figure can differ by a few dong to a few thousand dong.
 
 #### 1.2. Comparing payment schedules fairly
 
@@ -217,7 +217,7 @@ Each result shows:
 - the **equivalent interest at maturity**, which is the ranking basis;
 - the **equivalent rate** (the equivalent interest as a simple yearly rate).
 
-Amounts are rounded to whole đồng, half up.
+Amounts are rounded to whole dong, half up.
 
 #### 1.3. Which offers count
 
@@ -239,11 +239,11 @@ Flags show conditions. **They never change the rank.**
 
 | Flag | Meaning | Source |
 |---|---|---|
-| `new_customer_only` | New customers only | The bank's conditions ("khách hàng mới", "lần đầu", …) |
-| `app_only` | App only | Channel = app, or the conditions say "ứng dụng"/"app" |
+| `new_customer_only` | New customers only | The bank's conditions say so ("khách hàng mới" = new customer, "lần đầu" = first time, …) |
+| `app_only` | App only | Channel = app, or the conditions say "ứng dụng" (app) or "app" |
 | `early_withdrawal_penalty` | Early withdrawal loses most of the interest | Always on for term deposits: under current rules, early withdrawal usually earns only the demand-deposit rate |
 | `early_withdrawal_terms_stated` | The bank states its own early-withdrawal terms | The bank's conditions |
-| `rate_is_maximum` | The rate is a **maximum**; not everyone gets it | Conditions say "tối đa" |
+| `rate_is_maximum` | The rate is a **maximum**; not everyone gets it | Conditions say "tối đa" (up to) |
 | `certificate_of_deposit` | Certificate of deposit | Product data |
 | `deposit_insurance` | The institution is covered by deposit insurance (banks: yes; finance companies don't take deposits) | Institution data |
 | `regional` | The rate applies in one region only | Product data |

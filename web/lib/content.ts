@@ -6,6 +6,7 @@ import path from "node:path";
 import { marked } from "marked";
 import { cacheLife } from "next/cache";
 
+import { oneLanguage } from "./bilingual";
 import type { Lang } from "./format";
 
 /**
@@ -28,6 +29,7 @@ export async function methodologyHtml(lang: Lang): Promise<string> {
   // The language heading is dropped, so its subsections move up one level
   // (h1 -> h2, never h1 -> h3).
   const section = body.replace(/^## (Tiếng Việt|English)\n/, "").replace(/^#(#{2,5}) /gm, "$1 ");
-  const md = [head, section, text.slice(log)].join("\n\n");
+  const md = [oneLanguage(head, lang), section, oneLanguage(text.slice(log), lang)].join("\n\n");
   return marked.parse(md.replace(/^\[Tiếng Việt\].*$/m, ""), { async: false }) as string;
 }
+

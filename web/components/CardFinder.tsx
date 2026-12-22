@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 
+import { institutionName } from "@/lib/banks";
 import { cardSlug, date, pct, vnd, type Lang } from "@/lib/format";
 import { href, t } from "@/lib/i18n";
 import type { CardRank, CardRankItem, Persona } from "@/lib/types";
@@ -212,7 +213,7 @@ function CardResult({ lang, item, who }: { lang: Lang; item: CardRankItem; who: 
             <Link href={path}>{item.card.name}</Link>
           </h3>
           <p className="sv-pcard__issuer">
-            {item.card.institution.legal_name_vi} · {item.card.network.toUpperCase()}
+            {institutionName(item.card.institution, lang)} · {item.card.network.toUpperCase()}
           </p>
         </div>
         <div className="sv-pcard__value">
