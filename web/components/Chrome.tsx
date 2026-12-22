@@ -39,9 +39,9 @@ export function Header({ lang }: { lang: Lang }) {
       >
         {d.skip}
       </a>
-      <div className="sv-container flex flex-wrap items-center gap-x-8 gap-y-2 py-3">
-        {/* No logo yet: the name in Be Vietnam Pro 800 (brand book). */}
-        <Link href={href(lang)} className="text-[26px] leading-8 font-extrabold tracking-tight text-ink no-underline">
+      <div className="sv-container flex flex-wrap items-center gap-x-10 gap-y-2 py-5">
+        {/* No logo yet: the name set in the display serif (direction C). */}
+        <Link href={href(lang)} className="font-display text-[26px] leading-8 font-normal tracking-[0.02em] text-ink no-underline">
           SoiVí
         </Link>
         <NavMenu items={items} label={d.nav.menu} />
@@ -68,13 +68,13 @@ export function Disclaimer({ lang }: { lang: Lang }) {
 export function Footer({ lang, version }: { lang: Lang; version: string }) {
   const d = t(lang);
   return (
-    <footer className="mt-16 border-t border-line bg-surface-alt">
+    <footer className="mt-24 border-t border-line bg-surface">
       <div className="sv-container grid gap-6 py-12 sm:grid-cols-[1fr_auto]">
         <div className="space-y-2">
-          <p className="text-[22px] leading-7 font-extrabold text-ink">SoiVí</p>
+          <p className="font-display text-[24px] leading-8 font-normal tracking-[0.02em] text-ink">SoiVí</p>
           <p className="t-small max-w-xl text-muted">{d.tagline}</p>
-          <p className="t-small flex items-center gap-2 font-semibold text-ink">
-            <Icon name="shield" className="text-jade" />
+          <p className="t-small flex items-center gap-2 font-medium text-ink">
+            <Icon name="shield" className="text-gold" />
             {d.footerFunding}
           </p>
           <p className="t-caption text-muted">{d.disclaimerShort}</p>
@@ -130,8 +130,8 @@ export function PageHead({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="space-y-3 pb-2">
-      {eyebrow ? <p className="t-label text-jade">{eyebrow}</p> : null}
+    <header className="space-y-4 pb-4">
+      {eyebrow ? <p className="t-label text-gold">{eyebrow}</p> : null}
       <h1 className="t-display">{title}</h1>
       {intro ? <p className="t-body-lg max-w-3xl text-muted">{intro}</p> : null}
       {children}

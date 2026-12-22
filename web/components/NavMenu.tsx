@@ -25,7 +25,7 @@ export function NavMenu({ items, label }: { items: NavItem[]; label: string }) {
   }, []);
 
   const active = (href: string) => path === href || path.startsWith(`${href}/`);
-  const link = "t-small font-semibold text-ink no-underline hover:text-jade";
+  const link = "t-small font-normal text-ink no-underline hover:text-gold";
   return (
     <nav aria-label={label} className="order-3 w-full sm:order-none sm:w-auto">
       <ul ref={root} className="flex flex-wrap gap-x-6 gap-y-1">
@@ -47,12 +47,12 @@ export function NavMenu({ items, label }: { items: NavItem[]; label: string }) {
                 <summary className={`${link} cursor-pointer list-none`}>
                   {item.label} <span aria-hidden="true">▾</span>
                 </summary>
-                <ul className={`sv-panel absolute z-40 mt-2 grid min-w-56 gap-1 !p-2 ${i === items.length - 1 ? "right-0" : "left-0"}`}>
+                <ul className={`sv-panel absolute z-40 mt-2 grid min-w-56 gap-1 !p-2 shadow-pop ${i === items.length - 1 ? "right-0" : "left-0"}`}>
                   {item.children.map((c) => (
                     <li key={c.href}>
                       <Link
                         href={c.href}
-                        className="block rounded px-3 py-2 t-small font-semibold text-ink no-underline hover:bg-surface-alt"
+                        className="block rounded-lg px-3 py-2 t-small font-normal text-ink no-underline hover:bg-jade-soft"
                         aria-current={active(c.href) ? "page" : undefined}
                       >
                         {c.label}

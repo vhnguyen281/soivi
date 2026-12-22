@@ -94,7 +94,7 @@ export default async function IndependencePage({ params }: PageProps<"/[lang]/do
         {TEXT[lang].sections.map((s) => (
           <section key={s.h} className="sv-panel space-y-2">
             <h2 className="flex items-center gap-2 t-h3">
-              <Icon name="check" size={20} className="text-jade" />
+              <Icon name="check" size={20} className="text-gold" />
               {s.h}
             </h2>
             {s.p.map((p) => (

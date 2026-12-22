@@ -92,21 +92,21 @@ export default async function FundsPage({ params }: PageProps<"/[lang]/quy-dau-t
           <div className="grid gap-4 md:grid-cols-3">
             {eq ? (
               <div className="sv-panel space-y-2">
-                <p className="text-[34px] leading-none font-extrabold tracking-tight">{share(eq.beat)}</p>
+                <p className="font-display text-[38px] leading-none font-light">{share(eq.beat)}</p>
                 <p className="font-semibold">{x.eqHead}</p>
                 <p className="t-small text-muted">{x.eqSub(p(eq.stats?.p50), p(eq.benchmark))}</p>
               </div>
             ) : null}
             {bond ? (
               <div className="sv-panel space-y-2">
-                <p className="text-[34px] leading-none font-extrabold tracking-tight">{share(bond.beat)}</p>
+                <p className="font-display text-[38px] leading-none font-light">{share(bond.beat)}</p>
                 <p className="font-semibold">{x.bondHead}</p>
                 <p className="t-small text-muted">{x.bondSub(p(bond.stats?.p50), p(bond.benchmark))}</p>
               </div>
             ) : null}
             {etf ? (
               <div className="sv-panel space-y-2">
-                <p className="text-[34px] leading-none font-extrabold tracking-tight">{p(etf.stats?.p50)}</p>
+                <p className="font-display text-[38px] leading-none font-light">{p(etf.stats?.p50)}</p>
                 <p className="font-semibold">{x.etfHead}</p>
                 <p className="t-small text-muted">{x.etfSub}</p>
               </div>

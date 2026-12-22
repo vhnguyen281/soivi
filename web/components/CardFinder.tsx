@@ -217,7 +217,7 @@ function CardResult({ lang, item, who }: { lang: Lang; item: CardRankItem; who: 
         </div>
         <div className="sv-pcard__value">
           <span className="t-caption text-muted">{d.cards.value}</span>
-          <span className={`t-figure ${item.annual_value_vnd >= 0 ? "text-jade" : "text-danger"}`}>
+          <span className={`t-figure ${item.annual_value_vnd >= 0 ? "text-gold" : "text-danger"}`}>
             {item.annual_value_vnd > 0 ? "+" : ""}
             {vnd(item.annual_value_vnd, lang)}
           </span>

@@ -126,7 +126,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                         </span>
                       </td>
                       <td className="sv-num">
-                        <span className="sv-rate text-jade">{pct(top.rate.rate_pct, lang)}</span>
+                        <span className="sv-rate text-gold">{pct(top.rate.rate_pct, lang)}</span>
                       </td>
                       <td className="sv-num font-semibold">{vnd(top.equivalent_interest_vnd, lang)}</td>
                       <td>
@@ -223,7 +223,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {d.home.trust.map(([title, text]) => (
               <li key={title} className="space-y-2">
                 <p className="flex items-center gap-2 t-h3">
-                  <Icon name="check" size={20} className="text-jade" />
+                  <Icon name="check" size={20} className="text-gold" />
                   {title}
                 </p>
                 <p className="t-small text-muted">{text}</p>

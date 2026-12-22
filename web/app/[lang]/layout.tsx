@@ -1,7 +1,7 @@
 import "../globals.css";
 
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, Noto_Serif_Display } from "next/font/google";
 import { notFound } from "next/navigation";
 import { lang as rootLang } from "next/root-params";
 
@@ -16,6 +16,15 @@ const beVietnam = Be_Vietnam_Pro({
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",
   variable: "--font-be-vietnam",
+});
+
+// Display serif for headings and figures (direction C); also drawn for Vietnamese.
+const serifDisplay = Noto_Serif_Display({
+  subsets: ["vietnamese", "latin"],
+  weight: ["300", "400"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-serif-display",
 });
 
 export function generateStaticParams() {
@@ -34,10 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-  ],
+  themeColor: "#0d0e10",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -47,7 +54,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   if (!isLang(lang)) notFound();
   const version = await getMethodologyVersion();
   return (
-    <html lang={lang} className={beVietnam.variable}>
+    <html lang={lang} className={`${beVietnam.variable} ${serifDisplay.variable}`}>
       <body className="flex min-h-screen flex-col">
         <Header lang={lang} />
         <main id="main" className="flex-1">

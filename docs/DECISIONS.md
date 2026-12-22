@@ -1739,3 +1739,22 @@ Google Cloud Run was the free alternative.
   1.6 GB.
 - Secrets live in Fly: `DATABASE_URL`, `S3_*` (a read-only key recommended) and `API_TOKEN`.
 - `docs/deploy.md` has the steps for Fly, Vercel and the revalidation hook.
+
+## 2026-12-22 — Site redesign: direction C "Riêng tư" (dark, serif, pale gold)
+
+The owner chose direction C of three mock-ups (A: ivory editorial, B: white Swiss, C: dark private bank), drawn from
+Mobbin references (Slash, Origin, Fey). It replaces the monochrome system of 2026-11-07.
+
+- **One dark theme.** No light variant: `color-scheme: dark`, ground `#0d0e10`, cards `#15171a`, hairlines `#26292d`.
+  Ink `#f2efe8` (16.8:1), muted `#a6a29a` (7.6:1), all above 6:1 on cards too.
+- **One accent, used sparingly.** Pale gold `#d4b67a` (9.9:1) marks the best value, eyebrows, the verified stamp and
+  hairlines round pinned cards. Primary buttons are off-white on dark. Token names (`jade`, `gold`) are kept so
+  components did not change.
+- **Type.** Noto Serif Display 300/400 (drawn for Vietnamese) for headings, the large figures (calculator, story
+  cards) and the wordmark; Be Vietnam Pro for body, labels and tables. Rates and percentages stay in the sans: the
+  serif's "%" is hard to read at table sizes.
+- **Charts** keep a categorical set, lifted for the dark ground; series 1 is the gold.
+- Social share images and the favicon follow the same palette.
+
+Risk noted: long tables are harder to read on a dark ground; contrast was checked, a light table variant can follow
+if readers find them tiring.

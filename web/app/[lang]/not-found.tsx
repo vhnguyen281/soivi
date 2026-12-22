@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="sv-container space-y-4 py-24 text-center">
-      <p className="t-label text-jade">404</p>
+      <p className="t-label text-gold">404</p>
       <h1 className="t-display">Không tìm thấy trang này</h1>
       <p className="text-muted">Page not found.</p>
       <p className="flex justify-center gap-3">

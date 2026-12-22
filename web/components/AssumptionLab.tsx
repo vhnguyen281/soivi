@@ -578,7 +578,7 @@ function Stat({ label, value, base }: { label: string; value: string; base: stri
   return (
     <div className="sv-panel space-y-1">
       <p className="t-small text-muted">{label}</p>
-      <p className="text-[40px] leading-none font-extrabold tracking-tight tabular-nums">{value}</p>
+      <p className="font-display text-[44px] leading-none font-light tabular-nums">{value}</p>
       <p className="t-small text-muted tabular-nums">{base}</p>
     </div>
   );

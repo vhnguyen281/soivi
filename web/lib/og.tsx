@@ -31,21 +31,21 @@ export async function ogImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#ffffff",
-          borderTop: "24px solid #0b6e4f",
-          color: "#10231c",
+          background: "#0d0e10",
+          borderTop: "2px solid #d4b67a",
+          color: "#f2efe8",
           fontFamily: "BeVietnamPro",
         }}
       >
-        <div style={{ display: "flex", fontSize: 30, letterSpacing: 2, textTransform: "uppercase", color: "#0b6e4f" }}>
+        <div style={{ display: "flex", fontSize: 30, letterSpacing: 2, textTransform: "uppercase", color: "#d4b67a" }}>
           {eyebrow}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", fontSize: 68, lineHeight: 1.1 }}>{title}</div>
-          {figure ? <div style={{ display: "flex", fontSize: 96, color: "#0b6e4f" }}>{figure}</div> : null}
+          {figure ? <div style={{ display: "flex", fontSize: 96, color: "#d4b67a" }}>{figure}</div> : null}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, color: "#4b5d56" }}>
-          <span style={{ fontSize: 40, color: "#10231c" }}>SoiVí</span>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, color: "#a6a29a" }}>
+          <span style={{ fontSize: 40, color: "#f2efe8" }}>SoiVí</span>
           <span>{note ?? ""}</span>
         </div>
       </div>
