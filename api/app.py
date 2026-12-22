@@ -24,6 +24,7 @@ from api.routes import (
     cards,
     changes,
     funds,
+    house_view,
     indicators,
     institutions,
     planning,
@@ -162,6 +163,7 @@ def create_app(
         funds,
         planning,
         indicators,
+        house_view,
     ):
         app.include_router(module.router)
     return app

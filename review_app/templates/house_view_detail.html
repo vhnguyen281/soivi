@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Góc nhìn SoiVí {{ view.label }}{% endblock %}
+{% block content %}
+{% set doc = view.doc %}
+<p><a href="/house-view">← Góc nhìn SoiVí</a></p>
+<h1>Góc nhìn SoiVí {{ view.label }}</h1>
+<p class="meta">
+  {% if view.release %}
+  <span class="status s-approved">Đã duyệt</span> bởi <b>{{ view.release.approved_by }}</b> lúc {{ view.release.approved_at.strftime("%d/%m/%Y %H:%M") }} · VNCMA {{ doc.cma_release }}{% if doc.indicators_version %} · chỉ báo {{ doc.indicators_version }}{% endif %}
+  {% else %}
+  <span class="status">Bản nháp</span> · đọc từ <code>{{ view.file }}</code> mỗi lần mở trang: sửa file rồi tải lại trang.
+  {% endif %}
+</p>
+
+{% if view.error %}
+<p class="status s-rejected">{{ view.error }}</p>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.5rem;align-items:start">
+<div>
+{% if doc %}
+  <h2>{{ doc.title }}</h2>
+  <p class="muted">Người viết: {{ doc.author }} · {{ doc.quarter }} · tầm nhìn 6–12 tháng</p>
+  {% for para in doc.summary.split("\n\n") %}<p>{{ para }}</p>{% endfor %}
+  {% if not doc.summary_en %}<p class="muted">Chưa có bản tiếng Anh (tuỳ chọn).</p>{% endif %}
+
+  <h3>Hướng nghiêng theo lớp tài sản</h3>
+  <table class="grid">
+    <thead><tr><th>Lớp tài sản</th><th>Nghiêng</th><th class="num">VNCMA 10 năm</th><th>Lý do</th></tr></thead>
+    <tbody>
+    {% for t in doc.tilts %}
+    <tr>
+      <td>{{ t.name }}</td>
+      <td>{% if t.tilt == 1 %}<span class="status s-approved">Tăng</span>{% elif t.tilt == -1 %}<span class="status s-needs_fix">Giảm</span>{% else %}<span class="muted">Trung lập</span>{% endif %}</td>
+      <td class="num">{{ t.cma_expected_return or "—" }}%</td>
+      <td>{{ t.reason }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Ba kịch bản 6–12 tháng</h3>
+  <table class="grid">
+    <thead><tr><th>Kịch bản</th><th class="num">Xác suất</th><th>Nội dung</th></tr></thead>
+    <tbody>
+    {% for s in doc.scenarios %}
+    <tr><td>{{ s.name }}</td><td class="num">{{ s.probability }}%</td><td>{{ s.text }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">{{ doc.disclaimer.vi }}</p>
+
+  {% if not view.release %}
+  <h3>Duyệt và phát hành</h3>
+  <p class="muted">Sau khi duyệt, bản này nằm trong database và không sửa được; trang /goc-nhin-soivi sẽ tự cập nhật.</p>
+  <form class="actions" hx-post="/house-view/{{ view.version }}/approve" hx-confirm="Phát hành Góc nhìn SoiVí {{ view.label }}? Không thể hoàn tác.">
+    <label>Họ tên người duyệt <input name="reviewer_name" required style="width:14rem"></label>
+    <button class="ok">Duyệt và phát hành</button>
+  </form>
+  {% endif %}
+{% endif %}
+</div>
+
+<aside>
+  <h3>Số liệu tham khảo</h3>
+  {% if view.cma %}
+  <p class="muted">VNCMA {{ view.cma.version }} (dữ liệu đến {{ view.cma.as_of }}), lợi nhuận kỳ vọng 10 năm:</p>
+  <table class="grid">
+    <tbody>
+    {% for c in view.cma.classes %}<tr><td>{{ c.name }}</td><td class="num">{{ c.expected_return or "—" }}%</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if view.indicators %}
+  <p class="muted" style="margin-top:1rem">Chỉ báo thị trường tháng {{ view.indicators.version }}:</p>
+  <table class="grid">
+    <tbody>
+    {% for i in view.indicators.indicators %}
+    <tr><td>{{ i.name }}</td><td class="num">{{ i.value or "—" }}</td><td class="num">p{{ i.percentile or "—" }}</td>
+      <td>{% if i.light %}<span class="status {{ 's-approved' if i.light == 'green' else ('s-amber' if i.light == 'amber' else 's-rejected') }}">{{ {'green':'xanh','amber':'vàng','red':'đỏ'}[i.light] }}</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Chưa có bản chỉ báo nào được duyệt.</p>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

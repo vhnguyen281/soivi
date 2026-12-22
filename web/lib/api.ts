@@ -13,6 +13,7 @@ import type {
   SavingsRank,
   SavingsRate,
   FundStats,
+  HouseView,
   MarketIndicators,
   ModelPortfolios,
   StressScenarioSet,
@@ -161,6 +162,17 @@ export async function getModelPortfolios(): Promise<ModelPortfolios | null> {
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Soivi API portfolios answered HTTP ${res.status}`);
   return (await res.json()) as ModelPortfolios;
+}
+
+/** Every approved quarterly SoiVí view, newest first (empty before the first approval). */
+export async function getHouseViews(): Promise<HouseView[]> {
+  "use cache";
+  cacheLife("soivi");
+  cacheTag(TAG);
+  const res = await fetch(`${API_URL}/house-view/releases`, { headers: apiHeaders({ "Cache-Control": "no-cache" }) });
+  if (res.status === 404) return []; // an API without this route yet
+  if (!res.ok) throw new Error(`Soivi API house view answered HTTP ${res.status}`);
+  return ((await res.json()) as { releases: HouseView[] }).releases;
 }
 
 /** The latest approved market indicators, or null before the first approval. */

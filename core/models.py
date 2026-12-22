@@ -24,6 +24,7 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     Table,
     Text,
@@ -791,6 +792,40 @@ class CmaPortfolioSet(Base):
     approved_at: Mapped[dt.datetime] = mapped_column(TZDateTime, server_default=func.now())
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
     payload_sha256: Mapped[str] = mapped_column(String(64))
+
+
+class HouseViewRelease(Base):
+    """Quarterly SoiVí view (Phase 2, F3): written by the owner, approved by a named reviewer.
+    A 6-12-month view, separate from VNCMA's 10-year assumptions. Append-only."""
+
+    __tablename__ = "house_view_release"
+    __table_args__ = (CheckConstraint("length(trim(approved_by)) > 0", name="reviewer_required"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version: Mapped[str] = mapped_column(String(8), unique=True)  # 2027Q1
+    cma_release_id: Mapped[int] = mapped_column(ForeignKey("cma_release.id"), index=True)
+    indicator_release_id: Mapped[int | None] = mapped_column(ForeignKey("indicator_release.id"))
+    author: Mapped[str] = mapped_column(String(128))
+    approved_by: Mapped[str] = mapped_column(String(128))
+    approved_at: Mapped[dt.datetime] = mapped_column(TZDateTime, server_default=func.now())
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    payload_sha256: Mapped[str] = mapped_column(String(64))
+
+
+class HouseViewValue(Base):
+    """One asset class of a SoiVí view: tilt -1/0/+1 and the reason. Append-only."""
+
+    __tablename__ = "house_view_value"
+    __table_args__ = (
+        UniqueConstraint("release_id", "asset_class", name="uq_house_view_value_class"),
+        CheckConstraint("tilt in (-1, 0, 1)", name="tilt_range"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    release_id: Mapped[int] = mapped_column(ForeignKey("house_view_release.id"), index=True)
+    asset_class: Mapped[str] = mapped_column(String(32))
+    tilt: Mapped[int] = mapped_column(SmallInteger)
+    reason: Mapped[str] = mapped_column(Text)
 
 
 class IndicatorRelease(Base):

@@ -373,6 +373,57 @@ class ModelPortfoliosOut(Model):
     disclaimer: dict[str, str]
 
 
+class HouseViewTilt(Model):
+    asset_class: str
+    name: str
+    tilt: Literal[-1, 0, 1] = Field(
+        description="-1 lean down, 0 neutral, 1 lean up, for 6-12 months"
+    )
+    reason: str
+    reason_en: str
+    cma_expected_return: Decimal | None = Field(
+        description="VNCMA 10-year expected return, for context"
+    )
+
+
+class HouseViewScenario(Model):
+    name: str
+    name_en: str
+    probability: int
+    text: str
+    text_en: str
+
+
+class HouseViewOut(Model):
+    """The quarterly SoiVí view: asset-class tilts for 6-12 months, three scenarios, written by a
+    named author and approved by a named reviewer. Not personal advice."""
+
+    version: str
+    quarter: str
+    quarter_en: str
+    horizon_months: list[int]
+    author: str
+    title: str
+    title_en: str
+    summary: str
+    summary_en: str
+    cma_release: str
+    cma_as_of: str
+    indicators_version: str | None
+    tilts: list[HouseViewTilt]
+    scenarios: list[HouseViewScenario]
+    approved_by: str
+    approved_at: dt.datetime
+    payload_sha256: str
+    disclaimer: dict[str, str]
+
+
+class HouseViewListOut(Model):
+    """Every approved view, newest quarter first (the archive)."""
+
+    releases: list[HouseViewOut]
+
+
 class IndicatorHistory(Model):
     start: str = Field(description="First month of the window, YYYY-MM")
     end: str

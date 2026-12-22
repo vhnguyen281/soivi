@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/bien-dong-lai-suat", priority: 0.7 },
     { path: "/quy-dau-tu", priority: 0.7 },
     { path: "/chi-bao-thi-truong", priority: 0.6 },
+    { path: "/goc-nhin-soivi", priority: 0.6 },
     { path: "/gia-dinh-thi-truong", priority: 0.6 },
     { path: "/gia-dinh-thi-truong/thu-nghiem", priority: 0.6 },
     { path: "/danh-muc-mau", priority: 0.6 },

@@ -27,7 +27,14 @@ from sqlalchemy.orm import Session
 from core.config import Settings, get_settings
 from core.models import Institution, Snapshot, Source
 from pipeline.fetch.storage import MinioStore, SnapshotStore
-from review_app import card_images_view, funds_view, indicators_view, service, vncma_view
+from review_app import (
+    card_images_view,
+    funds_view,
+    house_view,
+    indicators_view,
+    service,
+    vncma_view,
+)
 from review_app.service import ReviewError
 from review_app.webhook import notify_site
 
@@ -39,8 +46,12 @@ def create_app(
     settings: Settings | None = None,
     session_factory: Callable[[], Session] | None = None,
     store: SnapshotStore | None = None,
+    house_view_dir: Path | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    from core.house_view.draft import DRAFT_DIR
+
+    drafts_dir = house_view_dir or DRAFT_DIR
     if not settings.review_password:
         raise RuntimeError("REVIEW_PASSWORD is empty: set it in .env before starting the app")
     if session_factory is None:
@@ -260,6 +271,57 @@ def create_app(
             raise HTTPException(409, str(exc)) from exc
         background.add_task(notify_site, settings)
         return Response(status_code=204, headers={"HX-Redirect": f"/vncma/portfolios/{version}"})
+
+    # ------------------------------------------------------------------ SoiVí view (quarterly)
+
+    @app.get("/house-view", response_class=HTMLResponse)
+    def house_view_index(request: Request, user: Reviewer, session: DB) -> HTMLResponse:
+        view = house_view.index(session, drafts_dir)
+        return render(request, "house_view.html", view=view, user=user)
+
+    @app.post("/house-view/new", dependencies=[Write])
+    def house_view_new(
+        user: Reviewer,
+        session: DB,
+        version: Annotated[str, Form()] = "",
+        author: Annotated[str, Form()] = "",
+    ) -> Response:
+        from core.house_view.draft import HouseViewError
+
+        try:
+            house_view.create(session, version.strip(), author, drafts_dir)
+        except HouseViewError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return Response(status_code=204, headers={"HX-Redirect": f"/house-view/{version.strip()}"})
+
+    @app.get("/house-view/{version}", response_class=HTMLResponse)
+    def house_view_detail(
+        request: Request, version: str, user: Reviewer, session: DB
+    ) -> HTMLResponse:
+        from core.house_view.draft import VERSION
+
+        if not VERSION.match(version):
+            raise HTTPException(404, "unknown quarter")
+        view = house_view.detail(session, version, drafts_dir)
+        return render(request, "house_view_detail.html", view=view, user=user)
+
+    @app.post("/house-view/{version}/approve", dependencies=[Write])
+    def house_view_approve(
+        version: str,
+        user: Reviewer,
+        session: DB,
+        background: BackgroundTasks,
+        reviewer_name: Annotated[str, Form()] = "",
+    ) -> Response:
+        from core.house_view.draft import HouseViewError
+        from core.house_view.release import approve as approve_view
+
+        try:
+            approve_view(session, version, reviewer_name, drafts_dir)
+        except HouseViewError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        background.add_task(notify_site, settings)
+        return Response(status_code=204, headers={"HX-Redirect": f"/house-view/{version}"})
 
     # ------------------------------------------------------------------ market indicators
 

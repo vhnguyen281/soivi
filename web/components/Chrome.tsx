@@ -29,6 +29,7 @@ export function Header({ lang }: { lang: Lang }) {
       children: [
         { label: d.nav.method, href: href(lang, "/phuong-phap") },
         { label: d.nav.vncma, href: href(lang, "/gia-dinh-thi-truong") },
+        { label: d.nav.houseView, href: href(lang, "/goc-nhin-soivi") },
         { label: d.nav.independence, href: href(lang, "/doc-lap") },
       ],
     },

@@ -308,3 +308,24 @@ export type MarketIndicators = {
   indicators: MarketIndicator[];
   disclaimer: { vi: string; en: string };
 };
+
+// GET /house-view/releases: approved quarterly SoiVí views, newest first.
+export type HouseView = {
+  version: string; // 2027Q1
+  quarter: string;
+  quarter_en: string;
+  horizon_months: number[];
+  author: string;
+  title: string;
+  title_en: string;
+  summary: string;
+  summary_en: string;
+  cma_release: string;
+  cma_as_of: string;
+  indicators_version: string | null;
+  tilts: { asset_class: string; name: string; tilt: -1 | 0 | 1; reason: string; reason_en: string; cma_expected_return: string | null }[];
+  scenarios: { name: string; name_en: string; probability: number; text: string; text_en: string }[];
+  approved_by: string;
+  approved_at: string;
+  disclaimer: { vi: string; en: string };
+};

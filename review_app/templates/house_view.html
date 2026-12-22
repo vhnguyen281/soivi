@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Góc nhìn SoiVí{% endblock %}
+{% block content %}
+<h1>Góc nhìn SoiVí <small>quan điểm 6–12 tháng, mỗi quý một bản</small></h1>
+<p class="muted">Anh viết bản nháp trong <code>data/house_view/&lt;quý&gt;.yaml</code> (không dùng LLM), xem trước ở đây rồi duyệt. Bản đã duyệt không sửa được.</p>
+
+<table class="grid">
+  <thead><tr><th>Quý</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+  {% for d in view.drafts %}
+  <tr>
+    <td><a href="/house-view/{{ d.version }}">{{ d.label }}</a> <span class="muted">{{ d.version }}</span></td>
+    <td>{% if d.release %}<span class="status s-approved">Đã duyệt</span>{% elif d.error %}<span class="status s-needs_fix">Nháp chưa hợp lệ</span>{% else %}<span class="status s-amber">Nháp sẵn sàng duyệt</span>{% endif %}</td>
+    <td class="muted">{% if d.release %}{{ d.release.approved_by }}, {{ d.release.approved_at.strftime("%d/%m/%Y") }}{% else %}{{ d.error or "" }}{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">Chưa có bản nháp nào.</td></tr>
+  {% endfor %}
+  {% for r in view.releases if r.version not in view.drafts|map(attribute="version")|list %}
+  <tr><td><a href="/house-view/{{ r.version }}">{{ r.payload.quarter }}</a></td><td><span class="status s-approved">Đã duyệt</span></td><td class="muted">{{ r.approved_by }} (file nháp không còn)</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 style="margin-top:1rem">Tạo nháp quý mới</h2>
+{% if view.has_cma %}
+<p class="muted">Tạo file với đủ các lớp tài sản của bản VNCMA mới nhất, mọi hướng nghiêng là 0 và ba kịch bản trống.</p>
+<form class="actions" hx-post="/house-view/new">
+  <label>Quý <input name="version" value="{{ view.suggested }}" pattern="20[0-9]{2}Q[1-4]" required style="width:7rem"></label>
+  <label>Người viết <input name="author" required style="width:14rem"></label>
+  <button>Tạo file nháp</button>
+</form>
+{% else %}
+<p class="status s-needs_fix">Chưa có bản VNCMA nào được duyệt: cần có trước khi viết góc nhìn.</p>
+{% endif %}
+{% endblock %}

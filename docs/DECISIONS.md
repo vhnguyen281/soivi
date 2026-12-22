@@ -1927,3 +1927,33 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
   - **Monthly job:** `python -m pipeline market monthly` now reports whether the indicator draft
     is ready. `python -m pipeline market indicators` prints the draft without writing anything.
   - **API:** `GET /indicators/latest` and `GET /indicators/{version}`.
+
+## 2026-12-22: The quarterly SoiVí view (P2-5, F3)
+
+- **Content:** a 6–12-month view at asset-class level, separate from VNCMA's 10-year assumptions
+  and from `cma_adjustment`. Each quarter (`2027Q1`) has:
+  - a tilt of −1, 0 or +1 for every class of the VNCMA release it rests on, with a reason
+    (required when the tilt is not 0);
+  - three scenarios whose probabilities sum to 100;
+  - a title and a summary.
+  English fields are optional; the English page says when a quarter exists only in Vietnamese.
+- **Who writes it:** the owner writes it, with no LLM. It never names a stock or a fund.
+- **Draft:** a YAML file in `data/house_view/<version>.yaml`.
+  - The repo is mounted into the review container, so the review app reads the file live and
+    shows check errors. It shows the draft next to the latest VNCMA expected returns and market
+    indicators.
+  - Drafts keep their history in git. The database holds only approved views, so there is no
+    draft table.
+  - "Tạo nháp quý mới" writes a skeleton with every class of the latest VNCMA release at 0.
+- **Publication:** approval in the review app at `/house-view/<version>`.
+  - **Tables:** it writes `house_view_release` (payload, author, named reviewer, references to
+    `cma_release` and the latest `indicator_release`) and one `house_view_value` row per class.
+    Both are append-only (trigger).
+  - **One release per quarter:** an approved quarter cannot be approved again, and its draft
+    file is no longer read.
+- **API:**
+  - `GET /house-view/latest`;
+  - `GET /house-view/releases` (the archive, newest first);
+  - `GET /house-view/{version}`.
+- **Page:** `/goc-nhin-soivi`, under "Minh bạch". It shows the latest quarter in full, with the
+  VNCMA 10-year return beside each tilt, and earlier quarters in an archive on the same page.
