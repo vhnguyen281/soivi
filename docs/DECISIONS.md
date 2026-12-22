@@ -1801,3 +1801,31 @@ Việt"). `docs/roadmap/phase2-prompts.md` was rewritten to match.
     2026-11-07 legal position.
 
 No placeholder market assumptions are needed: VNCMA 2027.1 is published. API paths keep the project's no-`/v1` style.
+
+## 2026-12-22 — Risk profile questionnaire v2: three axes (Phase 2, P2-1)
+
+`/ho-so-rui-ro` now scores questionnaire **v2**, stored as data in `web/lib/questionnaires/risk-v2.json` and checked by
+`validate()` in `web/lib/riskProfile.ts` when the module loads. Still browser-only: nothing is sent or stored.
+
+1. **Three axes, 13 questions.**
+   - **Ability:** horizon, emergency fund, income, share of wealth, debt.
+   - **Willingness:** fall, choice, self-view.
+   - **Knowledge and experience** (new): time in equities (moved from willingness), assets held, understanding of
+     return and risk.
+
+   Each axis is the weighted mean of its questions, rounded; all weights are 1 in v2.
+2. **Level** = min(ability, willingness), then two caps:
+   - **horizon:** under 2 years → 1, 2–4 years → 2, as before;
+   - **knowledge:** an axis score ≤ 2 caps the level at 3.
+
+   Knowledge never raises the level.
+3. **Behavioural-only questions** carry weight 0, so they never move a score:
+   - `recent` flags **recency** (answers 1–2: going by last year's winners or friends' gains);
+   - `pockets` flags **mental accounting** (answer 1: savings kept apart while carrying high-interest debt).
+
+   Loss aversion and overconfidence keep their v1 rules. A `knowledge_limits` note appears only when the knowledge cap
+   actually lowers the level.
+4. **Versioning:** the result carries the questionnaire version, and the page shows it. `profile(answers, version)`
+   refuses answers given to another version. A malformed file fails the build and the tests (unknown axis or bias,
+   negative weight, not five options, duplicate id, a rule question missing, an axis with no weight).
+5. **Wording and thresholds are a first version** for the owner's review, not validated against outcomes.

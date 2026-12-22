@@ -24,7 +24,7 @@ const TEXT = {
   vi: {
     title: "Hồ sơ rủi ro của bạn",
     intro:
-      "9 câu hỏi ngắn về hoàn cảnh và cảm nhận của bạn với rủi ro, để gợi ý một trong năm danh mục mẫu. Mất khoảng 2 phút.",
+      "13 câu hỏi ngắn về hoàn cảnh, cảm nhận với rủi ro và kinh nghiệm đầu tư của bạn, để gợi ý một trong năm danh mục mẫu. Mất khoảng 3 phút.",
     none: "Chưa có danh mục mẫu được duyệt, nên bảng hỏi chưa gợi ý được danh mục.",
     disclaimer:
       "Công cụ học tập, không phải lời khuyên đầu tư cho cá nhân bạn. Nếu hoàn cảnh phức tạp (nợ lớn, sắp nghỉ hưu, tài sản lớn), hãy trao đổi với chuyên gia.",
@@ -32,7 +32,7 @@ const TEXT = {
   en: {
     title: "Your risk profile",
     intro:
-      "Nine short questions about your situation and how you feel about risk, to suggest one of the five model portfolios. About two minutes.",
+      "Thirteen short questions about your situation, how you feel about risk and your investing experience, to suggest one of the five model portfolios. About three minutes.",
     none: "No model portfolios have been approved yet, so the questionnaire cannot suggest one.",
     disclaimer:
       "A learning tool, not personal investment advice. If your situation is complex (large debts, retiring soon, large wealth), talk to a professional.",

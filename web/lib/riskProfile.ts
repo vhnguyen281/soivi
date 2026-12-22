@@ -1,178 +1,158 @@
 /**
- * Risk profile questionnaire (goals-based planning, Phase C). Runs in the browser; nothing is stored.
+ * Risk profile questionnaire (goals-based planning, Phase C; three axes since Phase 2 P2-1). Runs in the browser;
+ * nothing is sent or stored.
  *
- * Two scores, as in the CFA private-wealth workflow:
+ * The questions are versioned data in `questionnaires/risk-v<N>.json`. Three axes:
  * - ability to take risk (capacity): horizon, emergency fund, income stability, share of wealth, debt;
- * - willingness to take risk (tolerance): reaction to a fall, choice between return ranges, self-view.
- * Each answer scores 1..5. A dimension's level is the rounded mean of its answers. The suggested level is
- * the LOWER of the two: when they disagree, the client should not take more risk than they can carry,
- * nor more than they will sit through. Levels 1..5 map to the five model portfolios in order of risk.
+ * - willingness to take risk (tolerance): reaction to a fall, choice between return ranges, self-view;
+ * - knowledge and experience: time in equities, assets held, understanding of return and risk.
+ * Each answer scores 1..5. An axis is the weighted mean of its questions, rounded. Weight 0 questions are asked only
+ * for a behavioural reminder and never move a score.
  *
- * Behavioural notes are flagged from answer patterns (loss aversion, overconfidence, recency), to be shown
- * as reminders, never as a judgement.
+ * Suggested level = min(ability, willingness), then capped:
+ * - by the horizon: money needed within 2 years -> 1, within 2–4 years -> 2;
+ * - by knowledge: little knowledge (axis ≤ 2) -> at most 3. Knowledge only ever lowers the level, never raises it
+ *   (DECISIONS 2026-12-22 "Phase 2 plan agreed").
+ * Levels 1..5 map to the five model portfolios in order of risk.
+ *
+ * Behavioural notes are flagged from answer patterns and shown as reminders, never as a judgement.
  */
 
-export type Dimension = "ability" | "willingness";
+import v2 from "./questionnaires/risk-v2.json" with { type: "json" };
+
+export const AXES = ["ability", "willingness", "knowledge"] as const;
+export type Axis = (typeof AXES)[number];
+
+export const BIASES = ["loss_aversion", "overconfidence", "recency", "mental_accounting"] as const;
+export type Bias = (typeof BIASES)[number];
+
+export type Option = { vi: string; en: string };
 
 export type Question = {
   id: string;
-  dimension: Dimension;
+  axis: Axis;
+  weight: number;
+  bias?: Bias;
   vi: string;
   en: string;
-  options: { vi: string; en: string }[]; // scored 1..5 in order
+  options: Option[]; // scored 1..5 in order
 };
 
-export const QUESTIONS: Question[] = [
-  {
-    id: "horizon",
-    dimension: "ability",
-    vi: "Khi nào bạn cần dùng phần lớn số tiền này?",
-    en: "When will you need most of this money?",
-    options: [
-      { vi: "Dưới 2 năm", en: "Within 2 years" },
-      { vi: "2–4 năm", en: "2–4 years" },
-      { vi: "5–7 năm", en: "5–7 years" },
-      { vi: "8–12 năm", en: "8–12 years" },
-      { vi: "Trên 12 năm", en: "More than 12 years" },
-    ],
-  },
-  {
-    id: "emergency",
-    dimension: "ability",
-    vi: "Ngoài số tiền đầu tư, bạn có quỹ dự phòng đủ chi tiêu bao lâu?",
-    en: "Apart from this money, how long would your emergency fund cover your spending?",
-    options: [
-      { vi: "Không có", en: "I have none" },
-      { vi: "Dưới 3 tháng", en: "Under 3 months" },
-      { vi: "3–6 tháng", en: "3–6 months" },
-      { vi: "6–12 tháng", en: "6–12 months" },
-      { vi: "Trên 12 tháng", en: "More than 12 months" },
-    ],
-  },
-  {
-    id: "income",
-    dimension: "ability",
-    vi: "Thu nhập của bạn trong vài năm tới ổn định đến đâu?",
-    en: "How stable is your income over the next few years?",
-    options: [
-      { vi: "Không ổn định, có thể mất", en: "Unstable, could stop" },
-      { vi: "Thay đổi nhiều theo tháng", en: "Varies a lot month to month" },
-      { vi: "Khá ổn định", en: "Fairly stable" },
-      { vi: "Ổn định", en: "Stable" },
-      { vi: "Rất ổn định, có nhiều nguồn", en: "Very stable, several sources" },
-    ],
-  },
-  {
-    id: "share",
-    dimension: "ability",
-    vi: "Số tiền này chiếm bao nhiêu trong tổng tài sản của bạn (không tính nhà đang ở)?",
-    en: "What share of your total wealth (excluding your home) is this money?",
-    options: [
-      { vi: "Trên 75%", en: "Over 75%" },
-      { vi: "50–75%", en: "50–75%" },
-      { vi: "25–50%", en: "25–50%" },
-      { vi: "10–25%", en: "10–25%" },
-      { vi: "Dưới 10%", en: "Under 10%" },
-    ],
-  },
-  {
-    id: "debt",
-    dimension: "ability",
-    vi: "Mỗi tháng bạn dành bao nhiêu thu nhập để trả nợ?",
-    en: "How much of your monthly income goes to debt repayments?",
-    options: [
-      { vi: "Trên 50%", en: "Over 50%" },
-      { vi: "30–50%", en: "30–50%" },
-      { vi: "15–30%", en: "15–30%" },
-      { vi: "Dưới 15%", en: "Under 15%" },
-      { vi: "Không có nợ", en: "No debt" },
-    ],
-  },
-  {
-    id: "fall",
-    dimension: "willingness",
-    vi: "Nếu khoản đầu tư giảm 20% trong một năm, bạn sẽ làm gì?",
-    en: "If your investment fell 20% in a year, what would you do?",
-    options: [
-      { vi: "Bán hết để tránh mất thêm", en: "Sell everything to stop the losses" },
-      { vi: "Bán bớt một phần", en: "Sell some" },
-      { vi: "Giữ nguyên và chờ", en: "Hold and wait" },
-      { vi: "Mua thêm một ít", en: "Buy a little more" },
-      { vi: "Mua thêm nhiều vì giá rẻ", en: "Buy a lot more while it is cheap" },
-    ],
-  },
-  {
-    id: "choice",
-    dimension: "willingness",
-    vi: "Với 100 triệu trong 1 năm, bạn chọn phương án nào?",
-    en: "With 100 million VND for one year, which would you choose?",
-    options: [
-      { vi: "Chắc chắn còn 105 triệu", en: "105 million for sure" },
-      { vi: "Thường 107 triệu, xấu nhất 100 triệu", en: "Usually 107 million, at worst 100 million" },
-      { vi: "Thường 109 triệu, xấu nhất 92 triệu", en: "Usually 109 million, at worst 92 million" },
-      { vi: "Thường 111 triệu, xấu nhất 85 triệu", en: "Usually 111 million, at worst 85 million" },
-      { vi: "Thường 113 triệu, xấu nhất 75 triệu", en: "Usually 113 million, at worst 75 million" },
-    ],
-  },
-  {
-    id: "self",
-    dimension: "willingness",
-    vi: "Bạn tự thấy mình là nhà đầu tư thế nào?",
-    en: "How would you describe yourself as an investor?",
-    options: [
-      { vi: "Rất thận trọng: không muốn mất đồng nào", en: "Very cautious: I do not want to lose anything" },
-      { vi: "Thận trọng", en: "Cautious" },
-      { vi: "Cân bằng", en: "Balanced" },
-      { vi: "Chấp nhận rủi ro để có lợi nhuận cao hơn", en: "I accept risk for higher returns" },
-      { vi: "Sẵn sàng chịu rủi ro cao", en: "Ready for high risk" },
-    ],
-  },
-  {
-    id: "experience",
-    dimension: "willingness",
-    vi: "Bạn đã từng đầu tư cổ phiếu hoặc quỹ cổ phiếu chưa?",
-    en: "Have you invested in stocks or equity funds before?",
-    options: [
-      { vi: "Chưa bao giờ", en: "Never" },
-      { vi: "Dưới 1 năm", en: "Under a year" },
-      { vi: "1–3 năm", en: "1–3 years" },
-      { vi: "3–7 năm, đã qua một lần thị trường giảm mạnh", en: "3–7 years, through one big fall" },
-      { vi: "Trên 7 năm, qua nhiều chu kỳ", en: "Over 7 years, several cycles" },
-    ],
-  },
-];
+export type Questionnaire = { version: string; published: string; questions: Question[] };
+
+// Ids the scoring rules below read. A questionnaire without them is refused.
+const RULE_IDS = ["horizon", "fall", "choice", "self", "experience", "recent", "pockets"] as const;
+
+const isText = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Checks a questionnaire file and returns it typed; throws on anything malformed. */
+export function validate(raw: unknown): Questionnaire {
+  if (!isRecord(raw)) throw new Error("questionnaire: not an object");
+  const { version, published, questions } = raw;
+  if (!isText(version)) throw new Error("questionnaire: missing version");
+  if (!isText(published) || !/^\d{4}-\d{2}-\d{2}$/.test(published)) throw new Error("questionnaire: bad published date");
+  if (!Array.isArray(questions) || questions.length === 0) throw new Error("questionnaire: no questions");
+
+  const seen = new Set<string>();
+  const out: Question[] = questions.map((q, i) => {
+    if (!isRecord(q)) throw new Error(`question ${i}: not an object`);
+    const { id, axis, weight, bias, vi, en, options } = q;
+    if (!isText(id) || seen.has(id)) throw new Error(`question ${i}: missing or duplicate id`);
+    seen.add(id);
+    if (!AXES.includes(axis as Axis)) throw new Error(`question ${id}: unknown axis`);
+    if (typeof weight !== "number" || !Number.isFinite(weight) || weight < 0) throw new Error(`question ${id}: bad weight`);
+    if (bias !== undefined && !BIASES.includes(bias as Bias)) throw new Error(`question ${id}: unknown bias`);
+    if (!isText(vi) || !isText(en)) throw new Error(`question ${id}: missing text`);
+    if (!Array.isArray(options) || options.length !== 5) throw new Error(`question ${id}: needs five options`);
+    for (const o of options) if (!isRecord(o) || !isText(o.vi) || !isText(o.en)) throw new Error(`question ${id}: bad option`);
+    return {
+      id,
+      axis: axis as Axis,
+      weight,
+      ...(bias === undefined ? {} : { bias: bias as Bias }),
+      vi,
+      en,
+      options: options as Option[],
+    };
+  });
+
+  for (const axis of AXES) {
+    const total = out.filter((q) => q.axis === axis).reduce((sum, q) => sum + q.weight, 0);
+    if (total <= 0) throw new Error(`questionnaire: axis ${axis} has no weighted question`);
+  }
+  for (const id of RULE_IDS) if (!seen.has(id)) throw new Error(`questionnaire: rule question ${id} missing`);
+  return { version, published, questions: out };
+}
+
+export const QUESTIONNAIRE: Questionnaire = validate(v2);
+export const VERSION = QUESTIONNAIRE.version;
+export const QUESTIONS: Question[] = QUESTIONNAIRE.questions;
 
 export type Answers = Record<string, number>; // question id -> 1..5
 
-export type Note = "loss_aversion" | "overconfidence" | "capacity_limits" | "short_horizon";
+export type Note =
+  | "loss_aversion"
+  | "overconfidence"
+  | "recency"
+  | "mental_accounting"
+  | "capacity_limits"
+  | "short_horizon"
+  | "knowledge_limits";
 
 export type Profile = {
+  version: string; // questionnaire version the answers were scored against
   ability: number; // 1..5
   willingness: number; // 1..5
-  level: number; // 1..5, the lower of the two
+  knowledge: number; // 1..5
+  level: number; // 1..5
   notes: Note[];
 };
 
-function level(answers: Answers, dimension: Dimension): number {
-  const scores = QUESTIONS.filter((q) => q.dimension === dimension).map((q) => answers[q.id]);
-  if (scores.some((s) => !s || s < 1 || s > 5)) throw new Error(`unanswered ${dimension} question`);
-  const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
-  return Math.min(5, Math.max(1, Math.round(mean)));
+/** Highest level allowed when the knowledge axis is at or below KNOWLEDGE_FLOOR. */
+export const KNOWLEDGE_CAP = 3;
+export const KNOWLEDGE_FLOOR = 2;
+
+const valid = (s: number | undefined): s is number => Number.isInteger(s) && (s as number) >= 1 && (s as number) <= 5;
+
+function axisScore(answers: Answers, axis: Axis): number {
+  const qs = QUESTIONS.filter((q) => q.axis === axis && q.weight > 0);
+  let sum = 0;
+  let weights = 0;
+  for (const q of qs) {
+    const s = answers[q.id];
+    if (!valid(s)) throw new Error(`unanswered ${axis} question ${q.id}`);
+    sum += q.weight * s;
+    weights += q.weight;
+  }
+  return Math.min(5, Math.max(1, Math.round(sum / weights)));
 }
 
 export function complete(answers: Answers): boolean {
-  return QUESTIONS.every((q) => answers[q.id] >= 1 && answers[q.id] <= 5);
+  return QUESTIONS.every((q) => valid(answers[q.id]));
 }
 
-export function profile(answers: Answers): Profile {
-  const ability = level(answers, "ability");
-  const willingness = level(answers, "willingness");
+/** Scores answers given to questionnaire `version`; refuses answers given to another version. */
+export function profile(answers: Answers, version: string = VERSION): Profile {
+  if (version !== VERSION) throw new Error(`answers are for questionnaire v${version}, scoring needs v${VERSION}`);
+  if (!complete(answers)) throw new Error("unanswered question");
+  const ability = axisScore(answers, "ability");
+  const willingness = axisScore(answers, "willingness");
+  const knowledge = axisScore(answers, "knowledge");
+
+  const base = Math.min(ability, willingness);
   // A short horizon caps the level: money needed within 2 years belongs in the most cautious mix.
-  const cap = answers.horizon === 1 ? 1 : answers.horizon === 2 ? 2 : 5;
+  const horizonCap = answers.horizon === 1 ? 1 : answers.horizon === 2 ? 2 : 5;
+  const knowledgeCap = knowledge <= KNOWLEDGE_FLOOR ? KNOWLEDGE_CAP : 5;
+  const level = Math.min(base, horizonCap, knowledgeCap);
+
   const notes: Note[] = [];
   if (answers.fall <= 2 && answers.choice >= 4) notes.push("loss_aversion");
   if (answers.experience <= 2 && answers.self >= 4) notes.push("overconfidence");
+  if (answers.recent <= 2) notes.push("recency");
+  if (answers.pockets === 1) notes.push("mental_accounting");
   if (willingness > ability) notes.push("capacity_limits");
-  if (cap < Math.min(ability, willingness)) notes.push("short_horizon");
-  return { ability, willingness, level: Math.min(ability, willingness, cap), notes };
+  if (horizonCap < base) notes.push("short_horizon");
+  if (knowledgeCap < Math.min(base, horizonCap)) notes.push("knowledge_limits");
+  return { version: VERSION, ability, willingness, knowledge, level, notes };
 }

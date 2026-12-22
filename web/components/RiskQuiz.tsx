@@ -5,7 +5,12 @@ import { useState } from "react";
 
 import type { Lang } from "@/lib/format";
 import { href } from "@/lib/i18n";
-import { complete, profile, QUESTIONS, type Answers, type Note, type Profile } from "@/lib/riskProfile";
+import { AXES, complete, profile, QUESTIONS, VERSION, type Answers, type Axis, type Note, type Profile } from "@/lib/riskProfile";
+
+const HINT = { ability: "abilityHint", willingness: "willingnessHint", knowledge: "knowledgeHint" } as const satisfies Record<
+  Axis,
+  string
+>;
 
 export type QuizPortfolio = { id: string; name: string; summary: string };
 
@@ -15,12 +20,15 @@ const TEXT = {
     abilityHint: "Hoàn cảnh của bạn cho phép chịu rủi ro đến đâu.",
     willingness: "Mức sẵn lòng chịu rủi ro",
     willingnessHint: "Bạn thấy thoải mái với biến động đến đâu.",
+    knowledge: "Kiến thức và kinh nghiệm",
+    knowledgeHint: "Bạn đã quen với các loại tài sản và rủi ro của chúng đến đâu. Phần này chỉ có thể hạ mức gợi ý, không bao giờ nâng.",
+    version: (v: string) => `Bảng hỏi phiên bản ${v}`,
     submit: "Xem kết quả",
     missing: "Hãy trả lời tất cả câu hỏi.",
     result: "Kết quả của bạn",
     levels: ["", "Rất thấp", "Thấp", "Trung bình", "Khá cao", "Cao"],
     suggested: "Danh mục mẫu phù hợp",
-    why: "Gợi ý theo mức thấp hơn trong hai điểm số: không nên chịu rủi ro nhiều hơn mức hoàn cảnh cho phép, cũng không nhiều hơn mức bạn có thể kiên nhẫn giữ.",
+    why: "Gợi ý theo mức thấp hơn giữa khả năng và mức sẵn lòng: không nên chịu rủi ro nhiều hơn mức hoàn cảnh cho phép, cũng không nhiều hơn mức bạn có thể kiên nhẫn giữ. Kỳ hạn ngắn hoặc ít kinh nghiệm sẽ hạ mức gợi ý thêm, không bao giờ nâng.",
     goal: "Tính khả năng đạt mục tiêu với danh mục này",
     all: "Xem cả 5 danh mục mẫu",
     split: "Chia tài sản theo mục tiêu",
@@ -33,6 +41,12 @@ const TEXT = {
       capacity_limits:
         "Bạn sẵn lòng chịu rủi ro nhiều hơn mức hoàn cảnh cho phép (quỹ dự phòng, thu nhập, nợ). Xây quỹ dự phòng đủ 6 tháng chi tiêu trước sẽ giúp nâng mức này.",
       short_horizon: "Bạn cần tiền trong vài năm tới, nên danh mục thận trọng phù hợp hơn dù bạn sẵn lòng chịu rủi ro.",
+      knowledge_limits:
+        "Bạn chưa quen nhiều với đầu tư, nên mức gợi ý dừng ở Cân bằng. Khi đã hiểu rõ hơn và có thêm kinh nghiệm, bạn có thể làm lại bảng hỏi.",
+      recency:
+        "Bạn hay dựa vào kết quả gần đây. Kênh tăng mạnh nhất năm nay thường không phải kênh tốt nhất năm sau; lợi nhuận và rủi ro qua nhiều năm đáng tin hơn.",
+      mental_accounting:
+        "Bạn giữ tiền tiết kiệm riêng trong khi vẫn nợ lãi cao. Lãi thẻ tín dụng hay vay tiêu dùng thường cao hơn nhiều so với lãi tiền gửi, nên trả bớt nợ thường là khoản lời chắc chắn nhất.",
     } satisfies Record<Note, string>,
     note: "Bảng hỏi chạy trên máy của bạn; SoiVí không lưu câu trả lời. Kết quả để tham khảo, không phải lời khuyên đầu tư cho cá nhân bạn.",
   },
@@ -41,12 +55,15 @@ const TEXT = {
     abilityHint: "How much risk your situation can carry.",
     willingness: "Willingness to take risk",
     willingnessHint: "How comfortable you are with ups and downs.",
+    knowledge: "Knowledge and experience",
+    knowledgeHint: "How familiar you are with kinds of asset and their risks. This part can only lower the suggestion, never raise it.",
+    version: (v: string) => `Questionnaire version ${v}`,
     submit: "See the result",
     missing: "Please answer every question.",
     result: "Your result",
     levels: ["", "Very low", "Low", "Medium", "Fairly high", "High"],
     suggested: "Matching model portfolio",
-    why: "The suggestion follows the lower of the two scores: take no more risk than your situation can carry, and no more than you can sit through.",
+    why: "The suggestion follows the lower of ability and willingness: take no more risk than your situation can carry, and no more than you can sit through. A short horizon or little experience lowers it further, never raises it.",
     goal: "Check the chance of reaching your goal with it",
     all: "See all five model portfolios",
     split: "Split your money by goal",
@@ -59,6 +76,12 @@ const TEXT = {
       capacity_limits:
         "You are willing to take more risk than your situation allows (emergency fund, income, debt). Building a six-month emergency fund first would raise it.",
       short_horizon: "You need the money within a few years, so a cautious portfolio fits better even though you are willing to take risk.",
+      knowledge_limits:
+        "You are still new to investing, so the suggestion stops at Balanced. Take the questionnaire again once you know more and have more experience.",
+      recency:
+        "You tend to go by recent results. What rose most this year is rarely what does best next year; returns and risk over many years are a better guide.",
+      mental_accounting:
+        "You keep savings apart while carrying high-interest debt. Credit card and consumer loan rates are usually far above deposit rates, so paying down the debt is often the surest return.",
     } satisfies Record<Note, string>,
     note: "The questionnaire runs on your device; SoiVí stores no answers. For reference only, not personal investment advice.",
   },
@@ -85,15 +108,15 @@ export function RiskQuiz({ lang, portfolios }: { lang: Lang; portfolios: QuizPor
   return (
     <div className="space-y-8">
       <form onSubmit={submit} className="space-y-8">
-        {(["ability", "willingness"] as const).map((dim) => (
+        {AXES.map((dim) => (
           <section key={dim} className="sv-panel space-y-5" aria-labelledby={`q-${dim}`}>
             <div>
               <h2 id={`q-${dim}`} className="t-h3">
                 {x[dim]}
               </h2>
-              <p className="t-small text-muted">{dim === "ability" ? x.abilityHint : x.willingnessHint}</p>
+              <p className="t-small text-muted">{x[HINT[dim]]}</p>
             </div>
-            {QUESTIONS.filter((q) => q.dimension === dim).map((q) => (
+            {QUESTIONS.filter((q) => q.axis === dim).map((q) => (
               <fieldset key={q.id} className="space-y-2">
                 <legend className="font-semibold">{q[lang]}</legend>
                 <div className="grid gap-1.5">
@@ -128,15 +151,13 @@ export function RiskQuiz({ lang, portfolios }: { lang: Lang; portfolios: QuizPor
           <h2 id="quiz-result" className="t-h2">
             {x.result}
           </h2>
-          <dl className="grid gap-2 sm:grid-cols-2">
-            <div>
-              <dt className="t-small text-muted">{x.ability}</dt>
-              <dd className="font-semibold">{x.levels[result.ability]}</dd>
-            </div>
-            <div>
-              <dt className="t-small text-muted">{x.willingness}</dt>
-              <dd className="font-semibold">{x.levels[result.willingness]}</dd>
-            </div>
+          <dl className="grid gap-2 sm:grid-cols-3">
+            {AXES.map((axis) => (
+              <div key={axis}>
+                <dt className="t-small text-muted">{x[axis]}</dt>
+                <dd className="font-semibold">{x.levels[result[axis]]}</dd>
+              </div>
+            ))}
           </dl>
           {suggested ? (
             <div className="space-y-1">
@@ -163,7 +184,9 @@ export function RiskQuiz({ lang, portfolios }: { lang: Lang; portfolios: QuizPor
           </p>
         </section>
       ) : null}
-      <p className="t-small text-muted">{x.note}</p>
+      <p className="t-small text-muted">
+        {x.note} {x.version(result?.version ?? VERSION)}.
+      </p>
     </div>
   );
 }

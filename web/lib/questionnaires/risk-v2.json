@@ -1,0 +1,195 @@
+{
+  "version": "2",
+  "published": "2026-12-22",
+  "note": "Risk profile questionnaire v2 (Phase 2, P2-1). Options score 1..5 in order. An axis is the weighted mean of its questions, rounded. Weight 0 = asked for a behavioural reminder only, never scored. Bias rules live in lib/riskProfile.ts. Wording and thresholds are a first version for the owner's review, not validated against outcomes.",
+  "questions": [
+    {
+      "id": "horizon",
+      "axis": "ability",
+      "weight": 1,
+      "vi": "Khi nào bạn cần dùng phần lớn số tiền này?",
+      "en": "When will you need most of this money?",
+      "options": [
+        { "vi": "Dưới 2 năm", "en": "Within 2 years" },
+        { "vi": "2–4 năm", "en": "2–4 years" },
+        { "vi": "5–7 năm", "en": "5–7 years" },
+        { "vi": "8–12 năm", "en": "8–12 years" },
+        { "vi": "Trên 12 năm", "en": "More than 12 years" }
+      ]
+    },
+    {
+      "id": "emergency",
+      "axis": "ability",
+      "weight": 1,
+      "vi": "Ngoài số tiền đầu tư, bạn có quỹ dự phòng đủ chi tiêu bao lâu?",
+      "en": "Apart from this money, how long would your emergency fund cover your spending?",
+      "options": [
+        { "vi": "Không có", "en": "I have none" },
+        { "vi": "Dưới 3 tháng", "en": "Under 3 months" },
+        { "vi": "3–6 tháng", "en": "3–6 months" },
+        { "vi": "6–12 tháng", "en": "6–12 months" },
+        { "vi": "Trên 12 tháng", "en": "More than 12 months" }
+      ]
+    },
+    {
+      "id": "income",
+      "axis": "ability",
+      "weight": 1,
+      "vi": "Thu nhập của bạn trong vài năm tới ổn định đến đâu?",
+      "en": "How stable is your income over the next few years?",
+      "options": [
+        { "vi": "Không ổn định, có thể mất", "en": "Unstable, could stop" },
+        { "vi": "Thay đổi nhiều theo tháng", "en": "Varies a lot month to month" },
+        { "vi": "Khá ổn định", "en": "Fairly stable" },
+        { "vi": "Ổn định", "en": "Stable" },
+        { "vi": "Rất ổn định, có nhiều nguồn", "en": "Very stable, several sources" }
+      ]
+    },
+    {
+      "id": "share",
+      "axis": "ability",
+      "weight": 1,
+      "vi": "Số tiền này chiếm bao nhiêu trong tổng tài sản của bạn (không tính nhà đang ở)?",
+      "en": "What share of your total wealth (excluding your home) is this money?",
+      "options": [
+        { "vi": "Trên 75%", "en": "Over 75%" },
+        { "vi": "50–75%", "en": "50–75%" },
+        { "vi": "25–50%", "en": "25–50%" },
+        { "vi": "10–25%", "en": "10–25%" },
+        { "vi": "Dưới 10%", "en": "Under 10%" }
+      ]
+    },
+    {
+      "id": "debt",
+      "axis": "ability",
+      "weight": 1,
+      "vi": "Mỗi tháng bạn dành bao nhiêu thu nhập để trả nợ?",
+      "en": "How much of your monthly income goes to debt repayments?",
+      "options": [
+        { "vi": "Trên 50%", "en": "Over 50%" },
+        { "vi": "30–50%", "en": "30–50%" },
+        { "vi": "15–30%", "en": "15–30%" },
+        { "vi": "Dưới 15%", "en": "Under 15%" },
+        { "vi": "Không có nợ", "en": "No debt" }
+      ]
+    },
+    {
+      "id": "pockets",
+      "axis": "ability",
+      "weight": 0,
+      "bias": "mental_accounting",
+      "vi": "Bạn có đang vừa gửi tiết kiệm vừa nợ thẻ tín dụng hoặc vay tiêu dùng lãi cao không?",
+      "en": "Do you hold savings while also carrying credit card debt or a high-interest consumer loan?",
+      "options": [
+        { "vi": "Có, và tôi giữ riêng khoản tiết kiệm, không định dùng để trả nợ", "en": "Yes, and I keep the savings apart; I do not plan to use them for the debt" },
+        { "vi": "Có, tôi đang cân nhắc dùng một phần để trả nợ", "en": "Yes, I am thinking of using some to pay the debt" },
+        { "vi": "Có, nhưng khoản tiết kiệm chỉ là quỹ dự phòng tối thiểu", "en": "Yes, but the savings are only a minimum emergency fund" },
+        { "vi": "Không, tôi trả hết nợ lãi cao trước rồi mới gửi", "en": "No, I pay off high-interest debt before saving" },
+        { "vi": "Tôi không có khoản vay nào", "en": "I have no loans" }
+      ]
+    },
+    {
+      "id": "fall",
+      "axis": "willingness",
+      "weight": 1,
+      "bias": "loss_aversion",
+      "vi": "Nếu khoản đầu tư giảm 20% trong một năm, bạn sẽ làm gì?",
+      "en": "If your investment fell 20% in a year, what would you do?",
+      "options": [
+        { "vi": "Bán hết để tránh mất thêm", "en": "Sell everything to stop the losses" },
+        { "vi": "Bán bớt một phần", "en": "Sell some" },
+        { "vi": "Giữ nguyên và chờ", "en": "Hold and wait" },
+        { "vi": "Mua thêm một ít", "en": "Buy a little more" },
+        { "vi": "Mua thêm nhiều vì giá rẻ", "en": "Buy a lot more while it is cheap" }
+      ]
+    },
+    {
+      "id": "choice",
+      "axis": "willingness",
+      "weight": 1,
+      "bias": "loss_aversion",
+      "vi": "Với 100 triệu trong 1 năm, bạn chọn phương án nào?",
+      "en": "With 100 million VND for one year, which would you choose?",
+      "options": [
+        { "vi": "Chắc chắn còn 105 triệu", "en": "105 million for sure" },
+        { "vi": "Thường 107 triệu, xấu nhất 100 triệu", "en": "Usually 107 million, at worst 100 million" },
+        { "vi": "Thường 109 triệu, xấu nhất 92 triệu", "en": "Usually 109 million, at worst 92 million" },
+        { "vi": "Thường 111 triệu, xấu nhất 85 triệu", "en": "Usually 111 million, at worst 85 million" },
+        { "vi": "Thường 113 triệu, xấu nhất 75 triệu", "en": "Usually 113 million, at worst 75 million" }
+      ]
+    },
+    {
+      "id": "self",
+      "axis": "willingness",
+      "weight": 1,
+      "bias": "overconfidence",
+      "vi": "Bạn tự thấy mình là nhà đầu tư thế nào?",
+      "en": "How would you describe yourself as an investor?",
+      "options": [
+        { "vi": "Rất thận trọng: không muốn mất đồng nào", "en": "Very cautious: I do not want to lose anything" },
+        { "vi": "Thận trọng", "en": "Cautious" },
+        { "vi": "Cân bằng", "en": "Balanced" },
+        { "vi": "Chấp nhận rủi ro để có lợi nhuận cao hơn", "en": "I accept risk for higher returns" },
+        { "vi": "Sẵn sàng chịu rủi ro cao", "en": "Ready for high risk" }
+      ]
+    },
+    {
+      "id": "recent",
+      "axis": "willingness",
+      "weight": 0,
+      "bias": "recency",
+      "vi": "Khi chọn nơi đặt tiền, bạn dựa vào điều gì nhiều nhất?",
+      "en": "When choosing where to put money, what do you rely on most?",
+      "options": [
+        { "vi": "Kênh nào tăng mạnh nhất trong năm vừa qua", "en": "Whatever rose most over the past year" },
+        { "vi": "Người quen vừa thắng lớn ở đâu", "en": "Where people I know just made big gains" },
+        { "vi": "Lãi suất hoặc lợi nhuận đang có hiện nay", "en": "The rate or return on offer right now" },
+        { "vi": "Lợi nhuận và rủi ro qua nhiều năm", "en": "Returns and risk over many years" },
+        { "vi": "Kế hoạch theo mục tiêu, chia ra nhiều kênh", "en": "A plan by goal, spread over several kinds of asset" }
+      ]
+    },
+    {
+      "id": "experience",
+      "axis": "knowledge",
+      "weight": 1,
+      "bias": "overconfidence",
+      "vi": "Bạn đã từng đầu tư cổ phiếu hoặc quỹ cổ phiếu chưa?",
+      "en": "Have you invested in stocks or equity funds before?",
+      "options": [
+        { "vi": "Chưa bao giờ", "en": "Never" },
+        { "vi": "Dưới 1 năm", "en": "Under a year" },
+        { "vi": "1–3 năm", "en": "1–3 years" },
+        { "vi": "3–7 năm, đã qua một lần thị trường giảm mạnh", "en": "3–7 years, through one big fall" },
+        { "vi": "Trên 7 năm, qua nhiều chu kỳ", "en": "Over 7 years, several cycles" }
+      ]
+    },
+    {
+      "id": "products",
+      "axis": "knowledge",
+      "weight": 1,
+      "vi": "Bạn đã từng giữ những loại tài sản nào?",
+      "en": "Which kinds of asset have you held?",
+      "options": [
+        { "vi": "Chỉ tiền gửi tiết kiệm", "en": "Savings deposits only" },
+        { "vi": "Tiền gửi và vàng", "en": "Deposits and gold" },
+        { "vi": "Thêm chứng chỉ quỹ hoặc trái phiếu", "en": "Also fund units or bonds" },
+        { "vi": "Thêm cổ phiếu tự chọn", "en": "Also stocks I picked myself" },
+        { "vi": "Nhiều loại, kể cả ngoại tệ hoặc tài sản nước ngoài", "en": "Many kinds, including foreign currency or overseas assets" }
+      ]
+    },
+    {
+      "id": "understanding",
+      "axis": "knowledge",
+      "weight": 1,
+      "vi": "Câu nào mô tả đúng nhất hiểu biết của bạn về lợi nhuận và rủi ro?",
+      "en": "Which best describes what you know about return and risk?",
+      "options": [
+        { "vi": "Tôi chưa rõ vì sao khoản đầu tư có thể lỗ", "en": "I am not sure why an investment can lose money" },
+        { "vi": "Tôi biết lợi nhuận cao thường đi kèm rủi ro cao", "en": "I know higher returns usually come with higher risk" },
+        { "vi": "Tôi biết chia nhiều kênh giúp giảm rủi ro", "en": "I know spreading money across assets lowers risk" },
+        { "vi": "Tôi hiểu lạm phát, lãi suất và định giá ảnh hưởng lợi nhuận ra sao", "en": "I understand how inflation, rates and valuations move returns" },
+        { "vi": "Tôi đọc được báo cáo quỹ và tự đánh giá rủi ro danh mục", "en": "I can read fund reports and judge a portfolio's risk myself" }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ const TEXT = {
     intro:
       "Từ biết mình là ai đến theo dõi mỗi năm. Mọi công cụ chạy trên trình duyệt của bạn; SoiVí không lưu con số nào.",
     steps: [
-      ["risk", "/ho-so-rui-ro", "Biết mình chịu rủi ro đến đâu", "9 câu hỏi về hoàn cảnh và cảm nhận của bạn, gợi ý một danh mục mẫu.", "không cần gì", 3],
+      ["risk", "/ho-so-rui-ro", "Biết mình chịu rủi ro đến đâu", "13 câu hỏi về hoàn cảnh, cảm nhận và kinh nghiệm của bạn, gợi ý một danh mục mẫu.", "không cần gì", 3],
       ["sheet", "/bang-can-doi", "Lập bảng cân đối kinh tế", "Tài sản, nợ, thu nhập tương lai và mọi nghĩa vụ cả đời trên một trang.", "số dư tài khoản, khoản nợ, thu nhập, chi tiêu", 10],
       ["split", "/phan-bo-theo-muc-tieu", "Chia tài sản theo mục tiêu", "Ba phần: dự phòng, từng mục tiêu, tăng trưởng.", "tổng tài sản đầu tư được, các mục tiêu", 5],
       ["goal", "/muc-tieu", "Kiểm tra khả năng đạt mục tiêu", "Mỗi danh mục cho bạn bao nhiêu phần trăm cơ hội, kể cả khi thị trường xấu.", "một mục tiêu, số tiền góp mỗi tháng", 3],
@@ -36,7 +36,7 @@ const TEXT = {
     hand: "Five steps, the way a financial planner works.",
     intro: "From knowing yourself to a yearly check-up. Every tool runs in your browser; SoiVí stores nothing.",
     steps: [
-      ["risk", "/ho-so-rui-ro", "Know how much risk you can take", "Nine questions about your situation and comfort; suggests a model portfolio.", "nothing", 3],
+      ["risk", "/ho-so-rui-ro", "Know how much risk you can take", "Thirteen questions about your situation, comfort and experience; suggests a model portfolio.", "nothing", 3],
       ["sheet", "/bang-can-doi", "Build your economic balance sheet", "Assets, debts, future income and lifetime obligations on one page.", "balances, debts, income, spending", 10],
       ["split", "/phan-bo-theo-muc-tieu", "Split your money by goal", "Three parts: reserve, each goal, growth.", "investable assets, your goals", 5],
       ["goal", "/muc-tieu", "Check your chance of reaching a goal", "How likely each portfolio gets you there, even in bad markets.", "a goal, a monthly amount", 3],
