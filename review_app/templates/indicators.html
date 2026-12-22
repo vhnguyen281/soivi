@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Chỉ báo thị trường{% endblock %}
+{% block content %}
+{% set doc = view.doc %}
+<h1>Chỉ báo thị trường {% if doc %}<small>dữ liệu tháng {{ doc.version }} · cấu hình v{{ doc.config_version }}</small>{% endif %}</h1>
+{% if view.error %}
+<p class="status s-rejected">{{ view.error }}</p>
+{% else %}
+<p class="meta">
+  {% if view.approved %}
+  <span class="status s-approved">Đã duyệt</span> bởi <b>{{ view.approved.approved_by }}</b> lúc {{ view.approved.approved_at.strftime("%d/%m/%Y %H:%M") }}
+  {% if view.changed %}<br><span class="status s-needs_fix">Tính lại hôm nay cho kết quả khác bản đã duyệt</span> (dữ liệu được sửa sau khi duyệt). Bản đã duyệt giữ nguyên; bản mới sẽ ở tháng dữ liệu sau.{% endif %}
+  {% else %}
+  <span class="status">Bản nháp</span> · tính lúc mở trang từ <code>market_observation</code>, <code>savings_rate</code> và <code>data/indicators/config.yaml</code>. Duyệt cùng lúc với VNCMA tháng này.
+  {% endif %}
+</p>
+<table class="grid">
+  <thead><tr><th>Chỉ báo</th><th class="num">Giá trị</th><th>Tháng</th><th class="num">Phân vị</th><th>Lịch sử</th><th>Đèn</th><th>Câu diễn giải</th></tr></thead>
+  <tbody>
+  {% for r in doc.indicators %}
+  <tr>
+    <td>{{ r.name }}<br><span class="muted">{{ r.series }} · <a href="{{ r.source_url }}" target="_blank" rel="noopener">{{ r.source }}</a></span></td>
+    <td class="num"><b>{{ r.value or "—" }}</b></td>
+    <td>{{ r.period or "—" }}</td>
+    <td class="num">{{ r.percentile or "—" }}</td>
+    <td class="muted">{% if r.history %}{{ r.history.start }} → {{ r.history.end }} ({{ r.history.months }} tháng){% else %}—{% endif %}</td>
+    <td>{% if r.light %}<span class="status {{ 's-approved' if r.light == 'green' else ('s-amber' if r.light == 'amber' else 's-rejected') }}">{{ view.lights[r.light] }}</span>{% else %}—{% endif %}</td>
+    <td>{{ r.text }}{% if r.note %}<br><span class="muted">{{ r.note }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">Ngưỡng phân vị: dưới {{ doc.bands[0] }} là thấp, trên {{ doc.bands[1] }} là cao. {{ doc.disclaimer.vi }}</p>
+{% if not view.approved %}
+<h2 style="margin-top:1rem">Duyệt chỉ báo tháng {{ doc.version }}</h2>
+<p class="muted">Không thể sửa sau khi duyệt. Trang chỉ báo trên site sẽ tự cập nhật.</p>
+<form class="actions" hx-post="/indicators/approve" hx-confirm="Duyệt chỉ báo tháng {{ doc.version }}? Không thể hoàn tác.">
+  <label>Họ tên người duyệt <input name="reviewer_name" required style="width:14rem"></label>
+  <button class="ok">Duyệt chỉ báo</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

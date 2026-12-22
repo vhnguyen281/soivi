@@ -1,0 +1,127 @@
+# Market indicators (Phase 2, F5; DECISIONS 2026-12-22). Changing anything here is a new
+# `version`: the page shows which version produced each release.
+#
+# Each indicator: the latest monthly value, its percentile in its own history (the window below,
+# months ending at that value), a band (low / middle / high) and a light for that band.
+# Lights are read from the point of view of a Vietnamese saver or long-term investor; they are a
+# reading of history, not a forecast or advice.
+#
+# vnstock licence (DECISIONS 2026-11-05): only the current value, the percentile and the light are
+# published, never the series itself.
+#
+# Placeholders in the sentences: {value} (formatted value), {percentile}, {years}, {period}.
+
+version: "1"
+bands: [25, 75] # percentile < 25 = low, 25..75 = middle, > 75 = high
+stale_months: 2 # an indicator older than this (vs the newest one) gets no light
+
+indicators:
+  - id: cpi
+    name_vi: Lạm phát (CPI so với cùng kỳ)
+    name_en: Inflation (CPI, year on year)
+    kind: level
+    series: cpi_total_yoy
+    unit: pct
+    history_months: 120
+    min_history: 36
+    lights: [green, amber, red]
+    source_vi: Tổng cục Thống kê (qua vnstock)
+    source_en: General Statistics Office (via vnstock)
+    source_url: https://www.gso.gov.vn/
+    text_vi:
+      low: "Lạm phát {value}, thấp hơn phần lớn {years} năm qua: sức mua của tiền gửi ít bị bào mòn."
+      middle: "Lạm phát {value}, quanh mức thường thấy trong {years} năm qua."
+      high: "Lạm phát {value}, cao hơn phần lớn {years} năm qua: tiền để không sẽ mất giá nhanh hơn."
+    text_en:
+      low: "Inflation is {value}, lower than most of the past {years} years: deposits lose little buying power."
+      middle: "Inflation is {value}, around its usual level of the past {years} years."
+      high: "Inflation is {value}, higher than most of the past {years} years: idle cash loses value faster."
+
+  - id: real_rate
+    name_vi: Lãi suất thực (lãi gửi 12 tháng trừ lạm phát)
+    name_en: Real deposit rate (12-month deposit minus inflation)
+    kind: real_rate
+    series: cpi_total_yoy
+    unit: pp
+    history_months: 120
+    min_history: 36
+    lights: [red, amber, green]
+    source_vi: Lãi 12 tháng đã duyệt của SoiVí (các ngân hàng lớn) trừ CPI của Tổng cục Thống kê
+    source_en: SoiVí approved 12-month deposit rates (big banks) minus GSO CPI
+    source_url: https://www.gso.gov.vn/
+    note_vi: >-
+      Giá trị hiện tại dùng lãi suất đã duyệt. Phần lịch sử trước khi SoiVí có dữ liệu lãi suất dùng lãi liên ngân hàng
+      3 tháng cộng chênh lệch trung bình, như chuỗi tiền gửi của VNCMA.
+    note_en: >-
+      The current value uses approved rates. History before SoiVí had rate data uses the 3-month interbank rate plus the
+      average spread, as in the VNCMA deposit series.
+    text_vi:
+      low: "Lãi suất thực là {value}, thấp hơn phần lớn {years} năm qua: tiền gửi gần như chỉ giữ giá, hoặc mất giá."
+      middle: "Lãi suất thực là {value}, quanh mức thường thấy trong {years} năm qua."
+      high: "Lãi suất thực là {value}, cao hơn phần lớn {years} năm qua: tiền gửi đang được trả tốt so với lạm phát."
+    text_en:
+      low: "The real deposit rate is {value}, lower than most of the past {years} years: deposits barely keep their value, or lose it."
+      middle: "The real deposit rate is {value}, around its usual level of the past {years} years."
+      high: "The real deposit rate is {value}, higher than most of the past {years} years: deposits pay well against inflation."
+  - id: pe_vn30
+    name_vi: P/E nhóm VN30
+    name_en: VN30 price-to-earnings
+    kind: level
+    series: pe_vn30
+    unit: ratio
+    history_months: 108
+    min_history: 36
+    lights: [green, amber, red]
+    source_vi: Dữ liệu thị trường qua vnstock
+    source_en: Market data via vnstock
+    source_url: https://vnstocks.com/
+    text_vi:
+      low: "P/E VN30 {value}, rẻ hơn phần lớn {years} năm qua. Rẻ có thể rẻ thêm; đây không phải tín hiệu mua."
+      middle: "P/E VN30 {value}, quanh mức thường thấy trong {years} năm qua."
+      high: "P/E VN30 {value}, đắt hơn phần lớn {years} năm qua: lợi nhuận kỳ vọng dài hạn thường thấp hơn khi giá đã cao."
+    text_en:
+      low: "VN30 P/E is {value}, cheaper than most of the past {years} years. Cheap can get cheaper; this is not a buy signal."
+      middle: "VN30 P/E is {value}, around its usual level of the past {years} years."
+      high: "VN30 P/E is {value}, dearer than most of the past {years} years: long-run returns tend to be lower from high prices."
+
+  - id: usdvnd_12m
+    name_vi: Tỷ giá trung tâm USD/VND, thay đổi 12 tháng
+    name_en: USD/VND central rate, 12-month change
+    kind: change_12m
+    series: usdvnd_central
+    unit: pct
+    history_months: 120
+    min_history: 36
+    lights: [green, amber, red]
+    source_vi: Ngân hàng Nhà nước (qua vnstock)
+    source_en: State Bank of Vietnam (via vnstock)
+    source_url: https://www.sbv.gov.vn/
+    text_vi:
+      low: "Tỷ giá trung tâm đổi {value} trong 12 tháng, êm hơn phần lớn {years} năm qua."
+      middle: "Tỷ giá trung tâm đổi {value} trong 12 tháng, quanh mức thường thấy trong {years} năm qua."
+      high: "Tỷ giá trung tâm tăng {value} trong 12 tháng, nhanh hơn phần lớn {years} năm qua: đồng tiền mất giá so với đô la nhanh hơn."
+    text_en:
+      low: "The central rate moved {value} in 12 months, calmer than most of the past {years} years."
+      middle: "The central rate moved {value} in 12 months, around its usual pace of the past {years} years."
+      high: "The central rate rose {value} in 12 months, faster than most of the past {years} years: the dong is weakening faster."
+
+  - id: gov_10y
+    name_vi: Lợi suất trái phiếu Chính phủ 10 năm
+    name_en: 10-year government bond yield
+    kind: level
+    series: hnx_par_10y
+    unit: pct
+    history_months: 120
+    min_history: 36
+    lights: [amber, green, amber]
+    source_vi: Đường cong lợi suất của Sở Giao dịch Chứng khoán Hà Nội (HNX)
+    source_en: Hanoi Stock Exchange (HNX) yield curve
+    source_url: https://www.hnx.vn/
+    text_vi:
+      low: "Lợi suất 10 năm {value}, thấp hơn phần lớn {years} năm qua: trái phiếu mới mua trả ít, và giá dễ giảm nếu lãi suất tăng lại."
+      middle: "Lợi suất 10 năm {value}, quanh mức thường thấy trong {years} năm qua."
+      high: "Lợi suất 10 năm {value}, cao hơn phần lớn {years} năm qua: trái phiếu mới trả nhiều hơn, nhưng lãi suất cao thường đi cùng thị trường căng thẳng."
+    text_en:
+      low: "The 10-year yield is {value}, lower than most of the past {years} years: new bonds pay little, and prices fall if rates rise again."
+      middle: "The 10-year yield is {value}, around its usual level of the past {years} years."
+      high: "The 10-year yield is {value}, higher than most of the past {years} years: new bonds pay more, but high rates often come with tight markets."

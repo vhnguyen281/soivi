@@ -37,6 +37,9 @@ def add_parser(sub: "argparse._SubParsersAction[argparse.ArgumentParser]") -> No
     )
     monthly.add_argument("--by", default="monthly job (Mac)", help="stored as the run's author")
     monthly.add_argument("--review-url", default="http://127.0.0.1:8001")
+    msub.add_parser(
+        "indicators", help="market indicators draft: value, percentile, light (F5; no writes)"
+    )
     report = msub.add_parser("report", help="write the draft (xlsx, json, md) of a run (Prompt 8)")
     report.add_argument("--run", type=int, help="cma_run id (default: the latest)")
     report.add_argument("--out", type=Path, default=Path("reports/vncma"))
@@ -80,6 +83,8 @@ def run(args: argparse.Namespace, client_factory: Callable[[], MarketClient] | N
         return _report(args)
     if args.market_command == "monthly":
         return _monthly(args, client_factory or VnstockClient)
+    if args.market_command == "indicators":
+        return _indicators()
     raise AssertionError(args.market_command)
 
 
@@ -440,6 +445,7 @@ def _monthly(args: argparse.Namespace, client_factory: Callable[[], MarketClient
     except (ConfigError, ValueError) as exc:  # BlockError is a ValueError
         report.compute_error = str(exc)[:500]
     _monthly_funds(report, args.by)
+    _monthly_indicators(report)
     text = message(report, args.review_url)
     print(text)
     with SessionLocal() as session, session.begin():
@@ -466,6 +472,43 @@ def _monthly_funds(report: Any, by: str) -> None:
             report.fund_flagged = [f["ticker"] for f in run.payload["funds"] if f.get("flag")]
     except (FundStatsError, ValueError) as exc:
         report.fund_error = str(exc)[:500]
+
+
+def _monthly_indicators(report: Any) -> None:
+    """Indicator draft for the monthly job; approval happens in the review app."""
+    from core.db import SessionLocal
+    from core.indicators.compute import IndicatorError
+    from core.indicators.release import approved, draft
+
+    try:
+        with SessionLocal() as session:
+            doc = draft(session)
+            report.indicators_as_of = doc["version"]
+            report.indicators_approved = approved(session, doc["version"]) is not None
+    except (IndicatorError, ValueError) as exc:
+        report.indicators_error = str(exc)[:500]
+
+
+def _indicators() -> int:
+    """Print the indicator draft computed now (nothing is stored; approve in the review app)."""
+    from core.db import SessionLocal
+    from core.indicators.compute import IndicatorError
+    from core.indicators.release import approved, draft
+
+    try:
+        with SessionLocal() as session:
+            doc = draft(session)
+            done = approved(session, doc["version"]) is not None
+    except (IndicatorError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"market indicators {doc['version']} (config v{doc['config_version']})")
+    for r in doc["indicators"]:
+        pct = f"p{r['percentile']}" if r["percentile"] is not None else "-"
+        value, period, light = r["value"] or "-", r["period"] or "-", r["light"] or "-"
+        print(f"  {r['id']:<12} {value:>8}  {period:<8} {pct:>4}  {light}")
+    print("already approved" if done else "draft: approve in the review app at /indicators")
+    return 0
 
 
 def _latest_run_id_query() -> Any:

@@ -41,3 +41,4 @@ pre.snap { background: #f9fafb; border: 1px solid var(--line); padding: .8rem; o
 .news { border: 1px solid #b2ddff; background: #f5faff; padding: .5rem .8rem; margin-bottom: 1rem; }
 .news ul { margin: 0; padding-left: 1.2rem; }
 .quote { margin: .15rem 0 .4rem; padding: .2rem .5rem; border-left: 3px solid var(--line); font-size: .85rem; color: #344054; }
+.s-amber { background: #fef0c7; color: #93370d; }

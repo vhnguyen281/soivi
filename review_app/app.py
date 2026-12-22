@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 from core.config import Settings, get_settings
 from core.models import Institution, Snapshot, Source
 from pipeline.fetch.storage import MinioStore, SnapshotStore
-from review_app import card_images_view, funds_view, service, vncma_view
+from review_app import card_images_view, funds_view, indicators_view, service, vncma_view
 from review_app.service import ReviewError
 from review_app.webhook import notify_site
 
@@ -260,6 +260,30 @@ def create_app(
             raise HTTPException(409, str(exc)) from exc
         background.add_task(notify_site, settings)
         return Response(status_code=204, headers={"HX-Redirect": f"/vncma/portfolios/{version}"})
+
+    # ------------------------------------------------------------------ market indicators
+
+    @app.get("/indicators", response_class=HTMLResponse)
+    def indicators(request: Request, user: Reviewer, session: DB) -> HTMLResponse:
+        """This month's indicators (draft or approved); approved together with VNCMA."""
+        return render(request, "indicators.html", view=indicators_view.view(session), user=user)
+
+    @app.post("/indicators/approve", dependencies=[Write])
+    def indicators_approve(
+        user: Reviewer,
+        session: DB,
+        background: BackgroundTasks,
+        reviewer_name: Annotated[str, Form()] = "",
+    ) -> Response:
+        from core.indicators.compute import IndicatorError
+        from core.indicators.release import approve as approve_indicators
+
+        try:
+            approve_indicators(session, reviewer_name)
+        except IndicatorError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        background.add_task(notify_site, settings)
+        return Response(status_code=204, headers={"HX-Redirect": "/indicators"})
 
     # ------------------------------------------------------------------ stress scenarios
 

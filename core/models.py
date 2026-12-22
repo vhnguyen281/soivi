@@ -793,6 +793,25 @@ class CmaPortfolioSet(Base):
     payload_sha256: Mapped[str] = mapped_column(String(64))
 
 
+class IndicatorRelease(Base):
+    """Market indicators for one data month (Phase 2, F5), approved by a named reviewer.
+    Values, percentiles and lights only, never the series. Append-only."""
+
+    __tablename__ = "indicator_release"
+    __table_args__ = (CheckConstraint("length(trim(approved_by)) > 0", name="reviewer_required"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version: Mapped[str] = mapped_column(String(16), unique=True)  # the data month, YYYY-MM
+    as_of: Mapped[dt.date] = mapped_column(Date)
+    config_version: Mapped[str] = mapped_column(String(32))
+    config_sha256: Mapped[str] = mapped_column(String(64))
+    code_version: Mapped[str] = mapped_column(String(64))
+    approved_by: Mapped[str] = mapped_column(String(128))
+    approved_at: Mapped[dt.datetime] = mapped_column(TZDateTime, server_default=func.now())
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    payload_sha256: Mapped[str] = mapped_column(String(64))
+
+
 class StressScenarioSet(Base):
     """Historical stress scenarios for the portfolio check-up (Phase 2, P2-3), approved by a
     named reviewer. Immutable: one row per config version. Append-only."""

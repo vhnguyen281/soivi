@@ -7,7 +7,7 @@ version.
 
 import datetime as dt
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -370,6 +370,48 @@ class ModelPortfoliosOut(Model):
     config_sha256: str
     payload_sha256: str
     portfolios: list[ModelPortfolio]
+    disclaimer: dict[str, str]
+
+
+class IndicatorHistory(Model):
+    start: str = Field(description="First month of the window, YYYY-MM")
+    end: str
+    months: int
+
+
+class Indicator(Model):
+    id: str
+    name: str
+    name_en: str
+    unit: Literal["pct", "pp", "ratio"]
+    value: Decimal | None
+    period: str | None = Field(description="Month of the value, YYYY-MM")
+    percentile: Decimal | None = Field(description="Mid-rank percentile in its own history window")
+    history: IndicatorHistory | None
+    band: Literal["low", "middle", "high"] | None
+    light: Literal["green", "amber", "red"] | None
+    stale: bool
+    text: str | None
+    text_en: str | None
+    source: str
+    source_en: str
+    source_url: str
+    note: str
+    note_en: str
+
+
+class IndicatorsOut(Model):
+    """Market indicators for one data month: values, percentiles and lights only (no series)."""
+
+    version: str
+    as_of: str
+    config_version: str
+    config_sha256: str
+    bands: list[str]
+    approved_by: str
+    approved_at: dt.datetime
+    payload_sha256: str
+    indicators: list[Indicator]
     disclaimer: dict[str, str]
 
 

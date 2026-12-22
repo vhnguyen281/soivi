@@ -1888,3 +1888,42 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
     `version`; to change a figure, bump the version.
   - **API:** `GET /planning/stress-scenarios/latest` and `/{version}`. The site shows the
     scenario section only after an approval.
+
+## 2026-12-22: Market indicators (P2-4, F5)
+
+- **Page:** `/chi-bao-thi-truong` (vi/en), placed in the "So sánh" menu.
+- **Indicators:** five indicators from `market_observation` and `savings_rate`; config in
+  `data/indicators/config.yaml` (version 1), code in `core/indicators/`.
+  - CPI year on year (GSO);
+  - the real deposit rate (approved 12-month rate minus CPI);
+  - VN30 P/E (9 years of history);
+  - the 12-month change of the SBV central rate;
+  - the HNX 10-year par yield.
+- **Real rate:** the current value uses approved rates only (the mean over the big banks of each
+  bank's median). History before SoiVí had rate data uses the same splice as the VNCMA deposit
+  series (interbank 3M plus the mean spread), and the page says so.
+- **Percentile and light:**
+  - **Percentile:** mid-rank within each indicator's own window (up to 120 months, at least 36),
+    ending at the current value.
+  - **Bands:** below 25 is low, above 75 is high.
+  - **Lights:** set per band in the config and read from the point of view of a saver or
+    long-term investor:
+    - high CPI is red;
+    - a high real rate is green;
+    - a high P/E is red;
+    - a fast USD/VND rise is red;
+    - the 10-year yield is green in the middle and amber at both ends.
+  - **Stale indicators:** an indicator more than 2 months behind the newest one gets no light.
+- **Sentences:** filled from templates, with no LLM. The text says the figure is not a forecast,
+  and that a low P/E is not a buy signal.
+- **vnstock licence:** the payload and the page carry only the current value, the percentile,
+  the window and the light, never the series.
+- **Publication:**
+  - **Table:** new `indicator_release`. It is append-only (trigger), with a named reviewer, the
+    config version and SHA-256, the code version and the payload SHA-256.
+  - **Approval:** one release per data month, approved in the review app at `/indicators`
+    together with VNCMA. A month that is already approved cannot be approved again; if the data
+    is revised later, the change shows up in the next month.
+  - **Monthly job:** `python -m pipeline market monthly` now reports whether the indicator draft
+    is ready. `python -m pipeline market indicators` prints the draft without writing anything.
+  - **API:** `GET /indicators/latest` and `GET /indicators/{version}`.

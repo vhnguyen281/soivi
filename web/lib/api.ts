@@ -13,6 +13,7 @@ import type {
   SavingsRank,
   SavingsRate,
   FundStats,
+  MarketIndicators,
   ModelPortfolios,
   StressScenarioSet,
   Vncma,
@@ -160,6 +161,17 @@ export async function getModelPortfolios(): Promise<ModelPortfolios | null> {
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Soivi API portfolios answered HTTP ${res.status}`);
   return (await res.json()) as ModelPortfolios;
+}
+
+/** The latest approved market indicators, or null before the first approval. */
+export async function getIndicators(): Promise<MarketIndicators | null> {
+  "use cache";
+  cacheLife("soivi");
+  cacheTag(TAG);
+  const res = await fetch(`${API_URL}/indicators/latest`, { headers: apiHeaders({ "Cache-Control": "no-cache" }) });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Soivi API indicators answered HTTP ${res.status}`);
+  return (await res.json()) as MarketIndicators;
 }
 
 /** The latest approved stress scenarios for the portfolio check-up, or null before the first approval. */

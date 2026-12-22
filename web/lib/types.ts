@@ -276,3 +276,35 @@ export type StressScenarioSet = {
   scenarios: { id: string; name: string; name_en: string; start: string; end: string; method: string; note: string; shocks: StressShock[] }[];
   disclaimer: { vi: string; en: string };
 };
+
+// GET /indicators/latest: approved market indicators (values, percentiles and lights only).
+export type MarketIndicator = {
+  id: string;
+  name: string;
+  name_en: string;
+  unit: "pct" | "pp" | "ratio";
+  value: string | null;
+  period: string | null; // YYYY-MM
+  percentile: string | null;
+  history: { start: string; end: string; months: number } | null;
+  band: "low" | "middle" | "high" | null;
+  light: "green" | "amber" | "red" | null;
+  stale: boolean;
+  text: string | null;
+  text_en: string | null;
+  source: string;
+  source_en: string;
+  source_url: string;
+  note: string;
+  note_en: string;
+};
+export type MarketIndicators = {
+  version: string;
+  as_of: string;
+  config_version: string;
+  bands: string[];
+  approved_by: string;
+  approved_at: string;
+  indicators: MarketIndicator[];
+  disclaimer: { vi: string; en: string };
+};
