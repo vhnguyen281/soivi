@@ -2002,3 +2002,13 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
   probability from the same Monte Carlo as `/muc-tieu`, stress scenarios, where to act, when to review). It runs
   in the browser only; nothing is sent or stored, in line with the 2026-11-07 legal position.
 - Wording avoids "tư vấn"/advice; every planning page keeps the "not personal advice" disclaimer.
+
+## 2026-12-23: Plan levers in the plan report
+
+- The report now shows how the chance of reaching the goal moves when one lever is pulled at a time: save
+  1 million VND more a month, wait 2 more years, aim 10% lower, or move one risk level up or down (with the
+  change in a 2022-like year). Runs share the report's seed, so a lever's delta comes from the lever, not from
+  noise (`levers()` in web/lib/goals.ts).
+- Why: across the 2027.1 model portfolios, taking more risk is often the weakest lever (example: 2 tỷ in 12
+  years, Growth: +10 points one level up vs +22 waiting two years, +12 saving 1 million more), and it is the only
+  lever that makes a bad year worse. A comparison site that sells nothing can say so.

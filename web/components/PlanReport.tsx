@@ -7,7 +7,7 @@ import { scenarioChange, type StressScenario } from "@/lib/checkup";
 import { CLASS_COLOR, CLASS_NAMES } from "@/lib/classes";
 import { classLink } from "@/lib/classLinks";
 import { vnd, vndShort, type Lang } from "@/lib/format";
-import { plan, type PortfolioInput } from "@/lib/goals";
+import { LEVER_GOAL, LEVER_MONTHLY, LEVER_YEARS, levers, plan, type Lever, type PortfolioInput } from "@/lib/goals";
 import { href } from "@/lib/i18n";
 
 /**
@@ -48,6 +48,16 @@ const TEXT = {
     need: "Góp mỗi tháng để có 80% khả năng",
     scen: (a: string, f: string) => `Kịch bản xấu của VNCMA: ${a}. Kịch bản tốt: ${f}.`,
     goalOf: (g: string, y: number) => `Mục tiêu ${g} sau ${y} năm, đã tính lạm phát.`,
+    lv: "Đòn bẩy kế hoạch: điều gì thay đổi con số này?",
+    lvText: "Mỗi dòng kéo một đòn bẩy, giữ nguyên mọi thứ khác, trên cùng các kịch bản mô phỏng.",
+    lvMonthly: (m: string) => `Góp thêm ${m} mỗi tháng`,
+    lvWait: (y: number) => `Chờ thêm ${y} năm`,
+    lvSmaller: (g: number) => `Giảm mục tiêu ${g}%`,
+    lvRiskier: (n: string) => `Lên một mức rủi ro: ${n}`,
+    lvSafer: (n: string) => `Xuống một mức rủi ro: ${n}`,
+    lvBad: (a: string, b: string, n: string) => `Năm như ${n}: ${a} → ${b}`,
+    lvPoints: (d: string) => `${d} điểm`,
+    lvLesson: "Lên mức rủi ro cao hơn có thể tăng khả năng đạt, nhưng năm xấu cũng tệ hơn. Góp thêm, chờ thêm hay giảm mục tiêu thì không.",
     s4: "4. Nếu gặp lại một năm xấu",
     s4text: "Danh mục này sẽ thay đổi bao nhiêu nếu thị trường lặp lại các giai đoạn khó khăn đã qua:",
     loss: (v: string) => `≈ ${v} trên số tiền hiện có`,
@@ -85,6 +95,16 @@ const TEXT = {
     need: "Monthly amount for an 80% chance",
     scen: (a: string, f: string) => `VNCMA adverse scenario: ${a}. Favourable: ${f}.`,
     goalOf: (g: string, y: number) => `Goal of ${g} in ${y} years, inflation included.`,
+    lv: "Plan levers: what moves this number?",
+    lvText: "Each row pulls one lever and keeps everything else, on the same simulated paths.",
+    lvMonthly: (m: string) => `Save ${m} more a month`,
+    lvWait: (y: number) => `Wait ${y} more years`,
+    lvSmaller: (g: number) => `Aim ${g}% lower`,
+    lvRiskier: (n: string) => `One risk level up: ${n}`,
+    lvSafer: (n: string) => `One risk level down: ${n}`,
+    lvBad: (a: string, b: string, n: string) => `A year like ${n}: ${a} → ${b}`,
+    lvPoints: (d: string) => `${d} points`,
+    lvLesson: "A higher risk level can raise the chance, but it also makes a bad year worse. Saving more, waiting or aiming lower does not.",
     s4: "4. If a bad year came back",
     s4text: "How much this portfolio would move if markets repeated past hard times:",
     loss: (v: string) => `≈ ${v} on what you have today`,
@@ -138,6 +158,13 @@ export function PlanReport({
     const input = { goal, years, savings, monthly, contributionGrowth: 0, inTodaysMoney: true, inflation };
     return plan(input, [p])[0];
   }, [made, p, goal, years, savings, monthly, inflation]);
+
+  const leverList = useMemo<Lever[]>(() => {
+    if (!made || !p) return [];
+    const input = { goal, years, savings, monthly, contributionGrowth: 0, inTodaysMoney: true, inflation };
+    return levers(input, portfolios, level - 1).sort((a, b) => b.delta - a.delta);
+  }, [made, p, portfolios, level, goal, years, savings, monthly, inflation]);
+  const bad = scenarios.find((s) => s.id === "2022") ?? scenarios[scenarios.length - 1];
 
   function make(event: React.FormEvent) {
     event.preventDefault();
@@ -225,6 +252,50 @@ export function PlanReport({
               <p className="t-small text-muted">{x.scen(chance(result.adverse.probability), chance(result.favourable.probability))}</p>
             </div>
           </div>
+
+          {leverList.length ? (
+            <div className="sv-panel space-y-3">
+              <h3 className="t-h3">{x.lv}</h3>
+              <p className="t-small text-muted">{x.lvText}</p>
+              <ul className="space-y-2">
+                {leverList.map((l) => {
+                  const other = l.portfolio ? portfolios.find((q) => q.id === l.portfolio?.id) : undefined;
+                  const text =
+                    l.id === "monthly"
+                      ? x.lvMonthly(vndShort(LEVER_MONTHLY, lang))
+                      : l.id === "wait"
+                        ? x.lvWait(LEVER_YEARS)
+                        : l.id === "smaller"
+                          ? x.lvSmaller(LEVER_GOAL * 100)
+                          : l.id === "riskier"
+                            ? x.lvRiskier(other?.name ?? "")
+                            : x.lvSafer(other?.name ?? "");
+                  const d = Math.round(l.delta);
+                  return (
+                    <li key={l.id} className="grid grid-cols-[1fr_auto_auto] items-baseline gap-x-4 gap-y-0.5">
+                      <span>
+                        {text}
+                        {other && bad ? (
+                          <span className="block t-small text-muted">
+                            {x.lvBad(
+                              pctText(scenarioChange(p.weights, bad).percent, lang),
+                              pctText(scenarioChange(other.weights, bad).percent, lang),
+                              bad.name.replace(/^.*?(\d{4}).*$/, "$1"),
+                            )}
+                          </span>
+                        ) : null}
+                      </span>
+                      <b className="tabular-nums">{chance(l.probability)}</b>
+                      <span className={`t-small tabular-nums ${d > 0 ? "text-up" : d < 0 ? "text-down" : "text-muted"}`}>
+                        {x.lvPoints(`${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)}`)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="t-small">{x.lvLesson}</p>
+            </div>
+          ) : null}
 
           <div className="sv-panel space-y-4">
             <h3 className="t-h3">{x.s2}</h3>

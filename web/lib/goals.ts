@@ -256,3 +256,42 @@ export function scenarioShift(
   }
   return { adverse, favourable };
 }
+
+export type LeverId = "monthly" | "wait" | "smaller" | "riskier" | "safer";
+export type Lever = {
+  id: LeverId;
+  probability: number; // 0..1, with the lever pulled
+  delta: number; // percentage points against the plan as it stands
+  portfolio?: PortfolioInput; // for riskier/safer: the portfolio moved to
+};
+
+export const LEVER_MONTHLY = 1_000_000; // VND a month more
+export const LEVER_YEARS = 2; // years later
+export const LEVER_GOAL = 0.1; // goal 10% smaller
+
+/**
+ * Plan levers: how the chance of reaching the goal moves when the person pulls one lever at a time: save
+ * 1 million VND more a month, wait 2 more years, aim 10% lower, or move one risk level up or down. Each run
+ * uses the same seed as `plan()` for one portfolio, so a lever's delta comes from the lever, not from noise:
+ * monthly and goal levers even reuse the very same paths.
+ */
+export function levers(input: GoalInput, portfolios: PortfolioInput[], index: number, seed = 2027): Lever[] {
+  const p = portfolios[index];
+  if (!p) return [];
+  const sims = (q: PortfolioInput, years: number) =>
+    simulatePaths(q.expectedReturn, q.volatility, years, input.contributionGrowth, seed, PATHS);
+  const own = sims(p, input.years);
+  const base = outcome(input, own).probability;
+  const out: Lever[] = [];
+  const add = (id: LeverId, probability: number, portfolio?: PortfolioInput) =>
+    out.push({ id, probability, delta: (probability - base) * 100, ...(portfolio ? { portfolio } : {}) });
+  add("monthly", outcome({ ...input, monthly: input.monthly + LEVER_MONTHLY }, own).probability);
+  const later = { ...input, years: input.years + LEVER_YEARS };
+  add("wait", outcome(later, sims(p, later.years)).probability);
+  add("smaller", outcome({ ...input, goal: input.goal * (1 - LEVER_GOAL) }, own).probability);
+  const up = portfolios[index + 1];
+  if (up) add("riskier", outcome(input, sims(up, input.years)).probability, up);
+  const down = portfolios[index - 1];
+  if (down) add("safer", outcome(input, sims(down, input.years)).probability, down);
+  return out;
+}

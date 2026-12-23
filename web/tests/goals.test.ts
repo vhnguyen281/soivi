@@ -149,3 +149,27 @@ test("required return: already met, unreachable, and the edges", () => {
   // Nothing saved and nothing added can never reach a positive goal.
   assert.deepEqual(requiredReturn({ ...base, savings: 0, monthly: 0 }), { status: "unreachable" });
 });
+
+test("levers: same seed as plan(), saving more and aiming lower always help", async () => {
+  const { levers } = await import("../lib/goals.ts");
+  const ports = [
+    { id: "a", name: "A", expectedReturn: 6, volatility: 3, scenarioShift: { adverse: 0, favourable: 0 } },
+    { id: "b", name: "B", expectedReturn: 8.5, volatility: 11, scenarioShift: { adverse: 0, favourable: 0 } },
+    { id: "c", name: "C", expectedReturn: 9.1, volatility: 13, scenarioShift: { adverse: 0, favourable: 0 } },
+  ];
+  const input: GoalInput = { ...base, goal: 2_000_000_000, years: 12, savings: 300_000_000, monthly: 8_000_000, inTodaysMoney: true, inflation: 3.9 };
+  const ls = levers(input, ports, 1);
+  const by = Object.fromEntries(ls.map((l) => [l.id, l]));
+  const now = plan(input, [ports[1]])[0].base.probability;
+  assert.equal(ls.length, 5);
+  for (const l of ls) assert.ok(Math.abs(l.delta - (l.probability - now) * 100) < 1e-9);
+  assert.ok(by.monthly.delta > 0);
+  assert.ok(by.smaller.delta > 0);
+  assert.ok(by.wait.delta > 0);
+  assert.ok(by.riskier.delta > 0 && by.safer.delta < 0);
+  assert.equal(by.riskier.portfolio?.id, "c");
+  // ends of the scale: no riskier lever at the top, no safer lever at the bottom
+  assert.ok(!levers(input, ports, 2).some((l) => l.id === "riskier"));
+  assert.ok(!levers(input, ports, 0).some((l) => l.id === "safer"));
+  assert.deepEqual(levers(input, ports, 9), []);
+});
