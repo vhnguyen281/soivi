@@ -2026,3 +2026,19 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
   Growth): cost 1.13%/year, chance 31% → 19%, median 250 triệu lower. After costs, the monthly amount for an 80%
   chance rises with risk (13.6 → 14.1 triệu) instead of falling. The report adds a "halve the costs" lever.
 - Why: the review before the 2026-12 presentation found the plan optimistic because it was before fees.
+
+## 2026-12-26: Six-group financial health check on the balance sheet
+
+- `/bang-can-doi` now runs a financial health check before the goal plan (`web/lib/health.ts`), in six groups
+  on the common ground of G20/GPFI, CGAP (2026, 17 indicators) and the FPSB/CFP Board practice standards:
+  emergency fund, DSTI, protection of the main earner, monthly surplus, liquidity balance, goal progress.
+- Verdict: "build safety first" if any foundation group needs action (reserve under 3 months, DSTI over 40%,
+  spending above income, liquid assets short of 6 months of outgoings plus goals due within 3 years, or
+  dependents without life cover); otherwise "optimise". The list of what to fix runs reserve → debt →
+  protection → cash flow → liquidity → goals.
+- The reserve ratio now divides deposits by spending plus debt payments (CGAP savings buffer), not spending
+  alone, which flattered indebted households. It also feeds the monitor's reserve alert.
+- Three protection questions (dependents, life cover, health cover) were added to the form. Files saved before
+  them read as "no", the cautious side. Nothing leaves the browser.
+- Prompted by a 2027 industry outlook book read on 2026-12-26; only public standards are cited, not its
+  numbers or model portfolios.

@@ -19,8 +19,10 @@ import {
 import type { ModelMix } from "@/lib/buckets";
 import { vnd, type Lang } from "@/lib/format";
 import { href } from "@/lib/i18n";
+import type { Protection } from "@/lib/health";
 import { parseHistory, type Snapshot } from "@/lib/monitor";
 
+import { HealthCheck } from "./HealthCheck";
 import { Monitor } from "./Monitor";
 
 const STORE = "soivi.balance.v1";
@@ -89,6 +91,10 @@ const TEXT = {
     add: "Thêm",
     remove: "Bỏ",
     planning: "Kế hoạch",
+    protect: "Bảo vệ tài chính",
+    dependents: "Có người phụ thuộc vào thu nhập (con nhỏ, cha mẹ, vợ hoặc chồng)",
+    lifeCover: "Người có thu nhập chính có bảo hiểm nhân thọ hoặc bảo vệ thu nhập",
+    healthCover: "Gia đình có bảo hiểm sức khỏe ngoài bảo hiểm y tế bắt buộc",
     risk: "Mức rủi ro của bạn",
     months: "Quỹ thanh khoản (số tháng chi tiêu)",
     run: "Lập bảng cân đối",
@@ -122,18 +128,6 @@ const TEXT = {
     } satisfies Record<Part, string>,
     total: "Tổng",
     share: "Tỷ trọng",
-    ratios: "Chỉ số sức khoẻ tài chính",
-    liquidity: "Quỹ dự phòng (tiền gửi)",
-    liquidityOk: (m: string) => `${m} tháng chi tiêu`,
-    liquidityRule: "Nên có ít nhất 6 tháng.",
-    debtRatio: "Nợ trên tài sản",
-    debtRatioRule: "Nên dưới 50%.",
-    dsti: "Trả nợ trên thu nhập",
-    dstiRule: "Nên dưới 40%.",
-    savings: "Tỷ lệ để dành",
-    savingsRule: "Nên từ 20% trở lên.",
-    good: "Đạt",
-    watch: "Cần chú ý",
     fixes: "Cách thu hẹp phần thiếu",
     fixMonthly: (v: string) => `Để dành thêm hoặc giảm chi khoảng ${v} mỗi tháng (theo giá hôm nay) đến khi nghỉ hưu.`,
     fixYears: (n: number) => `Hoặc làm việc thêm ${n} năm.`,
@@ -224,6 +218,10 @@ const TEXT = {
     add: "Add",
     remove: "Remove",
     planning: "Plan",
+    protect: "Protection",
+    dependents: "Someone depends on the income (young children, parents, a partner)",
+    lifeCover: "The main earner has life or income-protection cover",
+    healthCover: "The household has health insurance beyond the compulsory one",
     risk: "Your risk level",
     months: "Liquidity reserve (months of spending)",
     run: "Build my balance sheet",
@@ -255,18 +253,6 @@ const TEXT = {
     } satisfies Record<Part, string>,
     total: "Total",
     share: "Share",
-    ratios: "Financial health",
-    liquidity: "Emergency fund (deposits)",
-    liquidityOk: (m: string) => `${m} months of spending`,
-    liquidityRule: "Aim for at least 6 months.",
-    debtRatio: "Debt to assets",
-    debtRatioRule: "Aim below 50%.",
-    dsti: "Debt payments to income",
-    dstiRule: "Aim below 40%.",
-    savings: "Savings rate",
-    savingsRule: "Aim for 20% or more.",
-    good: "On track",
-    watch: "Watch",
     fixes: "Ways to close the gap",
     fixMonthly: (v: string) => `Save more or spend less by about ${v} a month (today's money) until retirement.`,
     fixYears: (n: number) => `Or work ${n} more years.`,
@@ -338,6 +324,9 @@ type Form = {
   goals: GoalRow[];
   level: string;
   months: string;
+  dependents: boolean;
+  lifeCover: boolean;
+  healthCover: boolean;
   history: Snapshot[]; // reviews kept for monitoring (step 8)
 };
 
@@ -368,6 +357,9 @@ function example(lang: Lang): Form {
     ],
     level: "3",
     months: "6",
+    dependents: true,
+    lifeCover: true,
+    healthCover: true,
     history: [],
   };
 }
@@ -429,11 +421,15 @@ function parseForm(raw: unknown): Form | null {
     goals: list(o.goals, (g) => ({ name: s(g.name).slice(0, 40), amount: digits(s(g.amount)), years: digits(s(g.years), 2), essential: g.essential === true }), 8),
     level: digits(s(o.level), 1) || "3",
     months: ["3", "6", "12", "18", "24"].includes(s(o.months)) ? s(o.months) : "6",
+    // Files saved before the health check have none of these: read them as "not yet", which is the safe side.
+    dependents: o.dependents === true,
+    lifeCover: o.lifeCover === true,
+    healthCover: o.healthCover === true,
     history: parseHistory(o.history),
   };
 }
 
-type Result = { sheet: Sheet; plan: GoalPlan | null; date: string; profile: Profile; level: number };
+type Result = { sheet: Sheet; plan: GoalPlan | null; date: string; profile: Profile; level: number; protection: Protection };
 
 export function BalanceSheet({
   lang,
@@ -498,6 +494,7 @@ export function BalanceSheet({
       date: new Date().toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB"),
       profile,
       level,
+      protection: { dependents: form.dependents, lifeCover: form.lifeCover, healthCover: form.healthCover },
     });
     save(form, remember);
   }
@@ -690,6 +687,16 @@ export function BalanceSheet({
           ) : null}
         </section>
 
+        <section className="sv-panel space-y-3">
+          <h2 className="t-h3">{x.protect}</h2>
+          {(["dependents", "lifeCover", "healthCover"] as const).map((k) => (
+            <label key={k} className="flex items-start gap-2">
+              <input type="checkbox" className="mt-1" checked={form[k]} onChange={(e) => set({ [k]: e.target.checked })} />
+              {x[k]}
+            </label>
+          ))}
+        </section>
+
         {mixes.length ? (
           <section className="sv-panel space-y-4">
             <h2 className="t-h3">{x.planning}</h2>
@@ -804,16 +811,6 @@ function Report({ lang, result, job, rates, release }: { lang: Lang; result: Res
       </div>
     </div>
   );
-  const ratio = (label: string, shown: string, ok: boolean, rule: string) => (
-    <div className="sv-panel space-y-1">
-      <p className="t-small text-muted">{label}</p>
-      <p className="t-h3 tabular-nums">{shown}</p>
-      <p className="t-small">
-        <b>{ok ? x.good : x.watch}</b> · <span className="text-muted">{rule}</span>
-      </p>
-    </div>
-  );
-  const months = s.ratios.liquidityMonths;
   const table = (side: string, parts: readonly Part[], total: number) => (
     <table className="sv-table">
       <thead>
@@ -892,15 +889,7 @@ function Report({ lang, result, job, rates, release }: { lang: Lang; result: Res
         </p>
       </div>
 
-      <div className="space-y-3">
-        <h3 className="t-h3">{x.ratios}</h3>
-        <div className="grid gap-4 md:grid-cols-4">
-          {ratio(x.liquidity, Number.isFinite(months) ? x.liquidityOk(months.toLocaleString(lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: 1 })) : "—", months >= 6, x.liquidityRule)}
-          {ratio(x.debtRatio, percent(s.ratios.debtToAssets, lang), s.ratios.debtToAssets < 0.5, x.debtRatioRule)}
-          {ratio(x.dsti, percent(s.ratios.debtService, lang), s.ratios.debtService < 0.4, x.dstiRule)}
-          {ratio(x.savings, percent(s.ratios.savingsRate, lang), s.ratios.savingsRate >= 0.2, x.savingsRule)}
-        </div>
-      </div>
+      <HealthCheck lang={lang} profile={result.profile} sheet={s} protection={result.protection} plan={plan} />
 
       {plan ? <PlanView lang={lang} plan={plan} liquid={s.liquid} /> : <p className="sv-note">{x.noModels}</p>}
 

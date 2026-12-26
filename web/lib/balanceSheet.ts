@@ -59,7 +59,7 @@ export type BalanceSheet = {
   totalLiabilities: number;
   netWorth: number;
   ratios: {
-    liquidityMonths: number;
+    liquidityMonths: number; // deposits / (spending + debt payments), months
     debtToAssets: number; // debts / financial assets, 0..
     debtService: number; // monthly debt payment / monthly income
     savingsRate: number; // (income - spending - debt payment) / income
@@ -130,7 +130,11 @@ function balanceSheet(p: Profile, r: number, withFix: boolean): BalanceSheet {
     totalLiabilities,
     netWorth,
     ratios: {
-      liquidityMonths: p.monthlySpending > 0 ? sum(p.assets.filter((a) => a.kind === "deposit").map((a) => a.value)) / p.monthlySpending : Infinity,
+      // Months the deposits cover spending and debt payments if income stops (CGAP "savings buffer").
+      liquidityMonths:
+        p.monthlySpending + p.monthlyDebtPayment > 0
+          ? sum(p.assets.filter((a) => a.kind === "deposit").map((a) => a.value)) / (p.monthlySpending + p.monthlyDebtPayment)
+          : Infinity,
       debtToAssets: financial > 0 ? debts / financial : debts > 0 ? Infinity : 0,
       debtService: income > 0 ? p.monthlyDebtPayment / income : 0,
       savingsRate: income > 0 ? (income - p.monthlySpending - p.monthlyDebtPayment) / income : 0,
