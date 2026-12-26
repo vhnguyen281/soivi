@@ -2012,3 +2012,17 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
 - Why: across the 2027.1 model portfolios, taking more risk is often the weakest lever (example: 2 tỷ in 12
   years, Growth: +10 points one level up vs +22 waiting two years, +12 saving 1 million more), and it is the only
   lever that makes a bad year worse. A comparison site that sells nothing can say so.
+
+## 2026-12-26: Investment costs in the goal simulation
+
+- `/muc-tieu` and `/bao-cao-ke-hoach` now take a yearly cost off each portfolio's expected return before the
+  simulation: net = (1 + G)(1 − f) − 1 (`web/lib/fees.ts`). Volatility and scenario shifts are unchanged.
+- Default route "funds": bonds and shares are held through open-ended funds at the median management fee in the
+  approved fund statistics (2026-10-31: 1.2% bond funds, n = 5; 1.75% equity funds, n = 11). Deposits, gold and
+  USD carry no yearly fee. The visitor can enter their own figure (0–5%) or leave costs out, with a warning.
+- It is a floor: subscription/redemption fees, the gold buy-sell spread and tax are not counted. ETF fees are not
+  in the fund data yet, so there is no ETF route; the "own figure" option covers it until they are.
+- Each portfolio pays its own cost, so riskier portfolios (more equity funds) pay more. Example (2 tỷ, 12 years,
+  Growth): cost 1.13%/year, chance 31% → 19%, median 250 triệu lower. After costs, the monthly amount for an 80%
+  chance rises with risk (13.6 → 14.1 triệu) instead of falling. The report adds a "halve the costs" lever.
+- Why: the review before the 2026-12 presentation found the plan optimistic because it was before fees.

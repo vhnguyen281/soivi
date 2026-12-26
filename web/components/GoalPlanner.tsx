@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+import { FeeChoice } from "@/components/FeeChoice";
+import { DEFAULT_CUSTOM_FEE, netOfFee, routeFee, type ClassFees, type FeeRoute } from "@/lib/fees";
 
 import { vnd, vndShort, type Lang } from "@/lib/format";
 import {
@@ -36,7 +39,6 @@ const TEXT = {
     median: "Giá trị giữa",
     p10: "Trường hợp xấu (10%)",
     p90: "Trường hợp tốt (90%)",
-    expected: "Lợi nhuận kỳ vọng/năm",
     required: (r: string) => `Để đạt mục tiêu với kế hoạch này, cần lợi nhuận đều đặn khoảng ${r} mỗi năm.`,
     requiredMet: "Chỉ riêng số tiền đang có và số góp thêm đã đủ mục tiêu, không cần lợi nhuận.",
     requiredFar: `Kế hoạch này cần lợi nhuận trên ${MAX_REQUIRED_RETURN}% mỗi năm: hãy tăng số góp, kéo dài thời gian hoặc giảm mục tiêu.`,
@@ -51,7 +53,8 @@ const TEXT = {
     needed: `Cần góp/tháng để có ${Math.round(TARGET_PROBABILITY * 100)}% khả năng`,
     none: "đã đủ",
     picked: "gợi ý cho bạn",
-    note: "Kết quả mô phỏng 4.000 kịch bản thị trường cho mỗi danh mục, dựa trên giả định VNCMA, trước thuế và phí. Mọi tính toán chạy trên máy của bạn; SoiVí không lưu các con số bạn nhập.",
+    expectedNet: "Lợi nhuận kỳ vọng/năm, sau chi phí",
+    note: "Kết quả mô phỏng 4.000 kịch bản thị trường cho mỗi danh mục, dựa trên giả định VNCMA, sau chi phí đầu tư bạn chọn và trước thuế. Mọi tính toán chạy trên máy của bạn; SoiVí không lưu các con số bạn nhập.",
   },
   en: {
     title: "How likely are you to reach your goal?",
@@ -72,7 +75,6 @@ const TEXT = {
     median: "Middle outcome",
     p10: "Bad case (10%)",
     p90: "Good case (90%)",
-    expected: "Expected return a year",
     required: (r: string) => `To reach the goal with this plan you need a steady return of about ${r} a year.`,
     requiredMet: "Your savings and contributions alone reach the goal; no return is needed.",
     requiredFar: `This plan needs more than ${MAX_REQUIRED_RETURN}% a year: add more each month, allow more time or lower the goal.`,
@@ -87,7 +89,8 @@ const TEXT = {
     needed: `Monthly amount for a ${Math.round(TARGET_PROBABILITY * 100)}% chance`,
     none: "already met",
     picked: "suggested for you",
-    note: "4,000 simulated market paths per portfolio on the VNCMA assumptions, before tax and fees. Everything runs on your device; SoiVí stores nothing you type.",
+    expectedNet: "Expected return a year, after costs",
+    note: "4,000 simulated market paths per portfolio on the VNCMA assumptions, after the investment costs you chose and before tax. Everything runs on your device; SoiVí stores nothing you type.",
   },
 };
 
@@ -116,8 +119,24 @@ function MoneyField({ label, value, onChange, lang }: { label: string; value: st
   );
 }
 
-export function GoalPlanner({ lang, portfolios, inflation }: { lang: Lang; portfolios: PortfolioInput[]; inflation: number }) {
+export type PlannerPortfolio = PortfolioInput & { weights: { asset_class: string; percent: number }[] };
+
+export function GoalPlanner({
+  lang,
+  portfolios: gross,
+  inflation,
+  fees,
+}: {
+  lang: Lang;
+  portfolios: PlannerPortfolio[];
+  inflation: number;
+  fees: ClassFees | null;
+}) {
   const x = TEXT[lang];
+  const [route, setRoute] = useState<FeeRoute>(fees && (fees.bond !== null || fees.equity !== null) ? "funds" : "custom");
+  const [custom, setCustom] = useState(DEFAULT_CUSTOM_FEE);
+  // Each portfolio net of its own yearly cost; everything below (chances, table, band) uses these.
+  const portfolios = useMemo(() => gross.map((p) => netOfFee(p, routeFee(route, p.weights, fees, custom))), [gross, route, fees, custom]);
   const [goal, setGoal] = useState("1000000000");
   const [years, setYears] = useState("10");
   const [savings, setSavings] = useState("100000000");
@@ -130,6 +149,7 @@ export function GoalPlanner({ lang, portfolios, inflation }: { lang: Lang; portf
   const [picked, setPicked] = useState<string | null>(null); // ?p= from the risk questionnaire
   const [shown, setShown] = useState<string | null>(null); // portfolio whose yearly band is drawn
   const [needed, setNeeded] = useState<RequiredReturn | null>(null);
+  const [used, setUsed] = useState<PortfolioInput[]>([]); // the net portfolios of the last run, for the table
 
   function run(event: React.FormEvent) {
     event.preventDefault();
@@ -151,6 +171,7 @@ export function GoalPlanner({ lang, portfolios, inflation }: { lang: Lang; portf
     setTimeout(() => {
       setInput(next);
       setResults(plan(next, portfolios));
+      setUsed(portfolios);
       setNeeded(requiredReturn(next));
       setBusy(false);
     }, 20);
@@ -177,6 +198,7 @@ export function GoalPlanner({ lang, portfolios, inflation }: { lang: Lang; portf
           {x.growth}
           <input inputMode="numeric" value={growth} onChange={(e) => setGrowth(digits(e.target.value, 2))} />
         </label>
+        <FeeChoice lang={lang} fees={fees} route={route} onRoute={setRoute} custom={custom} onCustom={setCustom} />
         <button type="submit" disabled={busy} className="sv-btn sv-btn--primary md:col-span-3">
           {busy ? x.busy : x.run}
         </button>
@@ -217,7 +239,7 @@ export function GoalPlanner({ lang, portfolios, inflation }: { lang: Lang; portf
               <thead>
                 <tr>
                   <th scope="col">{x.portfolio}</th>
-                  <th scope="col" className="text-right">{x.expected}</th>
+                  <th scope="col" className="text-right">{x.expectedNet}</th>
                   <th scope="col" className="text-right">{x.adverse}</th>
                   <th scope="col" className="text-right">{x.base}</th>
                   <th scope="col" className="text-right">{x.favourable}</th>
@@ -235,9 +257,9 @@ export function GoalPlanner({ lang, portfolios, inflation }: { lang: Lang; portf
                       {r.id === picked ? <span className="sv-badge sv-badge--jade ml-2">{x.picked}</span> : null}
                     </th>
                     <td
-                      className={`text-right tabular-nums ${needed?.status === "ok" && portfolios[i].expectedReturn < needed.rate ? "text-muted" : ""}`}
+                      className={`text-right tabular-nums ${needed?.status === "ok" && used[i].expectedReturn < needed.rate ? "text-muted" : ""}`}
                     >
-                      {percent(portfolios[i].expectedReturn / 100, lang, 1)}
+                      {percent(used[i].expectedReturn / 100, lang, 1)}
                     </td>
                     <td className="text-right tabular-nums">{percent(r.adverse.probability, lang)}</td>
                     <td className="text-right font-semibold tabular-nums">{percent(r.base.probability, lang)}</td>

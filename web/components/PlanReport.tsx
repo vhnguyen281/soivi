@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { FeeChoice } from "@/components/FeeChoice";
 import { scenarioChange, type StressScenario } from "@/lib/checkup";
 import { CLASS_COLOR, CLASS_NAMES } from "@/lib/classes";
 import { classLink } from "@/lib/classLinks";
+import { DEFAULT_CUSTOM_FEE, netOfFee, routeFee, type ClassFees, type FeeRoute } from "@/lib/fees";
 import { vnd, vndShort, type Lang } from "@/lib/format";
 import { LEVER_GOAL, LEVER_MONTHLY, LEVER_YEARS, levers, plan, type Lever, type PortfolioInput } from "@/lib/goals";
 import { href } from "@/lib/i18n";
@@ -37,6 +39,9 @@ const TEXT = {
     made: (d: string) => `Lập ngày ${d} trên SoiVí. Mọi con số tính ngay trên trình duyệt của bạn, không gửi đi đâu.`,
     s1: "1. Mức rủi ro",
     s1text: (n: string, r: string, v: string) => `Danh mục mẫu ${n}: lợi nhuận kỳ vọng ${r}/năm, độ biến động ${v}/năm (VNCMA, 10 năm).`,
+    s1net: (f: string, r: string) => `Sau chi phí ${f}/năm, lợi nhuận kỳ vọng còn ${r}/năm. Mọi con số bên dưới đã trừ chi phí này.`,
+    s1gross: "Báo cáo này chưa trừ chi phí đầu tư, nên kết quả đẹp hơn thực tế.",
+    costGap: (p: string, m: string) => `Nếu không có chi phí: khả năng ${p}, kết quả giữa cao hơn ${m}. Đó là phần chi phí lấy đi.`,
     s2: "3. Phân bổ tài sản",
     core: "Lõi (dài hạn)",
     sat: (q: string) => `Vệ tinh, nghiêng theo Góc nhìn ${q}`,
@@ -55,9 +60,10 @@ const TEXT = {
     lvSmaller: (g: number) => `Giảm mục tiêu ${g}%`,
     lvRiskier: (n: string) => `Lên một mức rủi ro: ${n}`,
     lvSafer: (n: string) => `Xuống một mức rủi ro: ${n}`,
+    lvCheaper: (f: string) => `Giảm chi phí một nửa, còn ${f}/năm`,
     lvBad: (a: string, b: string, n: string) => `Năm như ${n}: ${a} → ${b}`,
     lvPoints: (d: string) => `${d} điểm`,
-    lvLesson: "Lên mức rủi ro cao hơn có thể tăng khả năng đạt, nhưng năm xấu cũng tệ hơn. Góp thêm, chờ thêm hay giảm mục tiêu thì không.",
+    lvLesson: "Lên mức rủi ro cao hơn có thể tăng khả năng đạt, nhưng năm xấu cũng tệ hơn. Góp thêm, chờ thêm, giảm mục tiêu hay giảm chi phí thì không.",
     s4: "4. Nếu gặp lại một năm xấu",
     s4text: "Danh mục này sẽ thay đổi bao nhiêu nếu thị trường lặp lại các giai đoạn khó khăn đã qua:",
     loss: (v: string) => `≈ ${v} trên số tiền hiện có`,
@@ -84,6 +90,9 @@ const TEXT = {
     made: (d: string) => `Made on ${d} with SoiVí. Every figure is worked out in your browser and sent nowhere.`,
     s1: "1. Risk level",
     s1text: (n: string, r: string, v: string) => `${n} model portfolio: expected return ${r} a year, volatility ${v} a year (VNCMA, 10 years).`,
+    s1net: (f: string, r: string) => `After costs of ${f} a year, the expected return is ${r} a year. Every figure below has this cost taken off.`,
+    s1gross: "This report leaves investment costs out, so the result looks better than it will be.",
+    costGap: (p: string, m: string) => `With no costs: a ${p} chance, and a middle outcome ${m} higher. That is what the costs take.`,
     s2: "3. Asset allocation",
     core: "Core (long term)",
     sat: (q: string) => `Satellite, leaning with the SoiVí view ${q}`,
@@ -102,9 +111,10 @@ const TEXT = {
     lvSmaller: (g: number) => `Aim ${g}% lower`,
     lvRiskier: (n: string) => `One risk level up: ${n}`,
     lvSafer: (n: string) => `One risk level down: ${n}`,
+    lvCheaper: (f: string) => `Halve the costs, to ${f} a year`,
     lvBad: (a: string, b: string, n: string) => `A year like ${n}: ${a} → ${b}`,
     lvPoints: (d: string) => `${d} points`,
-    lvLesson: "A higher risk level can raise the chance, but it also makes a bad year worse. Saving more, waiting or aiming lower does not.",
+    lvLesson: "A higher risk level can raise the chance, but it also makes a bad year worse. Saving more, waiting, aiming lower or paying less in costs does not.",
     s4: "4. If a bad year came back",
     s4text: "How much this portfolio would move if markets repeated past hard times:",
     loss: (v: string) => `≈ ${v} on what you have today`,
@@ -128,12 +138,14 @@ export function PlanReport({
   scenarios,
   inflation,
   quarter,
+  fees,
 }: {
   lang: Lang;
   portfolios: ReportPortfolio[];
   scenarios: StressScenario[];
   inflation: number;
   quarter: string | null;
+  fees: ClassFees | null;
 }) {
   const x = TEXT[lang];
   const nf = (v: number) => v.toLocaleString(lang === "vi" ? "vi-VN" : "en-US");
@@ -144,6 +156,8 @@ export function PlanReport({
   const [savings, setSavings] = useState(300_000_000);
   const [monthly, setMonthly] = useState(8_000_000);
   const [made, setMade] = useState<string | null>(null);
+  const [route, setRoute] = useState<FeeRoute>(fees && (fees.bond !== null || fees.equity !== null) ? "funds" : "custom");
+  const [custom, setCustom] = useState(DEFAULT_CUSTOM_FEE);
 
   // ?level= from the risk questionnaire.
   useEffect(() => {
@@ -153,17 +167,28 @@ export function PlanReport({
   }, [portfolios.length]);
 
   const p = portfolios[level - 1];
+  // Every portfolio net of its own yearly cost: a riskier one holds more funds of shares, so it costs more.
+  const net = useMemo(() => portfolios.map((q) => netOfFee(q, routeFee(route, q.weights, fees, custom))), [portfolios, route, fees, custom]);
+  const fee = p ? routeFee(route, p.weights, fees, custom) : 0;
+
   const result = useMemo(() => {
     if (!made || !p) return null;
     const input = { goal, years, savings, monthly, contributionGrowth: 0, inTodaysMoney: true, inflation };
-    return plan(input, [p])[0];
-  }, [made, p, goal, years, savings, monthly, inflation]);
+    const after = plan(input, [net[level - 1]])[0];
+    const before = fee > 0 ? plan(input, [p])[0] : null; // same seed: the gap is the cost alone
+    return { ...after, gross: before };
+  }, [made, p, net, level, fee, goal, years, savings, monthly, inflation]);
 
   const leverList = useMemo<Lever[]>(() => {
     if (!made || !p) return [];
     const input = { goal, years, savings, monthly, contributionGrowth: 0, inTodaysMoney: true, inflation };
-    return levers(input, portfolios, level - 1).sort((a, b) => b.delta - a.delta);
-  }, [made, p, portfolios, level, goal, years, savings, monthly, inflation]);
+    const list = levers(input, net, level - 1);
+    if (fee > 0 && result) {
+      const half = plan(input, [netOfFee(p, fee / 2)])[0].base.probability;
+      list.push({ id: "cheaper", probability: half, delta: (half - result.base.probability) * 100 });
+    }
+    return list.sort((a, b) => b.delta - a.delta);
+  }, [made, p, net, level, fee, result, goal, years, savings, monthly, inflation]);
   const bad = scenarios.find((s) => s.id === "2022") ?? scenarios[scenarios.length - 1];
 
   function make(event: React.FormEvent) {
@@ -209,6 +234,7 @@ export function PlanReport({
             {x.monthly}
             <input inputMode="numeric" value={nf(monthly)} onChange={(e) => setMonthly(digits(e.target.value))} />
           </label>
+          <FeeChoice lang={lang} fees={fees} route={route} onRoute={setRoute} custom={custom} onCustom={setCustom} />
         </div>
         <button className="sv-btn sv-btn--primary">{x.make}</button>
       </form>
@@ -231,6 +257,9 @@ export function PlanReport({
             <div className="sv-panel space-y-2">
               <h3 className="t-h3">{x.s1}</h3>
               <p>{x.s1text(p.name, pctText(p.expectedReturn, lang), pctText(p.volatility, lang))}</p>
+              <p className="t-small text-muted">
+                {fee > 0 ? x.s1net(pctText(Math.round(fee * 100) / 100, lang), pctText(Math.round(net[level - 1].expectedReturn * 100) / 100, lang)) : x.s1gross}
+              </p>
             </div>
             <div className="sv-panel space-y-3">
               <h3 className="t-h3">{x.s3}</h3>
@@ -250,6 +279,9 @@ export function PlanReport({
                 <dd className="tabular-nums">{vndShort(result.base.monthlyFor80, lang)}</dd>
               </dl>
               <p className="t-small text-muted">{x.scen(chance(result.adverse.probability), chance(result.favourable.probability))}</p>
+              {result.gross ? (
+                <p className="t-small">{x.costGap(chance(result.gross.base.probability), vndShort(result.gross.base.median - result.base.median, lang))}</p>
+              ) : null}
             </div>
           </div>
 
@@ -269,7 +301,9 @@ export function PlanReport({
                           ? x.lvSmaller(LEVER_GOAL * 100)
                           : l.id === "riskier"
                             ? x.lvRiskier(other?.name ?? "")
-                            : x.lvSafer(other?.name ?? "");
+                            : l.id === "cheaper"
+                              ? x.lvCheaper(pctText(Math.round((fee / 2) * 100) / 100, lang))
+                              : x.lvSafer(other?.name ?? "");
                   const d = Math.round(l.delta);
                   return (
                     <li key={l.id} className="grid grid-cols-[1fr_auto_auto] items-baseline gap-x-4 gap-y-0.5">

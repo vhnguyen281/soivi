@@ -257,7 +257,7 @@ export function scenarioShift(
   return { adverse, favourable };
 }
 
-export type LeverId = "monthly" | "wait" | "smaller" | "riskier" | "safer";
+export type LeverId = "monthly" | "wait" | "smaller" | "riskier" | "safer" | "cheaper"; // "cheaper": added by the report when costs are counted
 export type Lever = {
   id: LeverId;
   probability: number; // 0..1, with the lever pulled

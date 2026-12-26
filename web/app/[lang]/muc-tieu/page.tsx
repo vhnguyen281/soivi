@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { JsonLd, PageHead } from "@/components/Chrome";
-import { GoalPlanner } from "@/components/GoalPlanner";
+import { GoalPlanner, type PlannerPortfolio } from "@/components/GoalPlanner";
 import { Icon } from "@/components/ui";
-import { getModelPortfolios, getVncma } from "@/lib/api";
+import { getFundStats, getModelPortfolios, getVncma } from "@/lib/api";
+import { classFees } from "@/lib/fees";
 import type { Lang } from "@/lib/format";
-import { scenarioShift, type PortfolioInput } from "@/lib/goals";
+import { scenarioShift } from "@/lib/goals";
 import { href, t } from "@/lib/i18n";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
 
@@ -42,8 +43,9 @@ export default async function GoalPage({ params }: PageProps<"/[lang]/muc-tieu">
   const lang = (await params).lang as Lang;
   const d = t(lang);
   const x = TEXT[lang];
-  const [models, vncma] = await Promise.all([getModelPortfolios(), getVncma()]);
-  const portfolios: PortfolioInput[] =
+  const [models, vncma, funds] = await Promise.all([getModelPortfolios(), getVncma(), getFundStats()]);
+  const fees = funds ? classFees(funds.funds, funds.as_of) : null;
+  const portfolios: PlannerPortfolio[] =
     models && vncma
       ? models.portfolios.map((p) => ({
           id: p.id,
@@ -51,6 +53,7 @@ export default async function GoalPage({ params }: PageProps<"/[lang]/muc-tieu">
           expectedReturn: Number(p.expected_return),
           volatility: Number(p.volatility),
           scenarioShift: scenarioShift(p.weights, vncma.classes),
+          weights: p.weights.map((w) => ({ asset_class: w.asset_class, percent: w.percent })),
         }))
       : [];
   const inflation = Number(vncma?.macro.pi?.value ?? 4);
@@ -68,7 +71,7 @@ export default async function GoalPage({ params }: PageProps<"/[lang]/muc-tieu">
         <Icon name="info" />
         <span>{portfolios.length ? x.disclaimer : x.none}</span>
       </p>
-      {portfolios.length ? <GoalPlanner lang={lang} portfolios={portfolios} inflation={inflation} /> : null}
+      {portfolios.length ? <GoalPlanner lang={lang} portfolios={portfolios} inflation={inflation} fees={fees} /> : null}
       <p className="flex flex-wrap gap-4">
         <Link href={href(lang, "/danh-muc-mau")}>{x.links[0]}</Link>
         <Link href={href(lang, "/gia-dinh-thi-truong")}>{x.links[1]}</Link>
