@@ -92,6 +92,7 @@ export type Checkup = {
   property: number;
   propertyShare: number; // of total, percent
   groups: Record<Group, number>; // percent of liquid
+  classes: { asset_class: string; percent: number }[]; // the same by asset class ("cash" is cash at hand), percent of liquid
   equity: number; // percent of liquid
   hhi: number; // 0..1 over groups
   effective: number; // 1 / HHI: how many equal groups this is worth
@@ -212,6 +213,7 @@ export function checkup(
     property,
     propertyShare,
     groups,
+    classes: mix,
     equity,
     hhi,
     effective: hhi ? 1 / hhi : 0,

@@ -4,10 +4,13 @@ import Link from "next/link";
 import { JsonLd, PageHead } from "@/components/Chrome";
 import { PortfolioCheckup } from "@/components/PortfolioCheckup";
 import { Icon } from "@/components/ui";
-import { getModelPortfolios, getStressScenarios, getVncma } from "@/lib/api";
+import { getFundStats, getModelPortfolios, getStressScenarios, getVncma } from "@/lib/api";
 import type { ModelWeights, StressScenario } from "@/lib/checkup";
+import { classFees } from "@/lib/fees";
 import { date, type Lang } from "@/lib/format";
 import { href, t } from "@/lib/i18n";
+import type { ModelStats } from "@/lib/properties";
+import { taxTable } from "@/lib/tax";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
 
 const PATH = "/kham-danh-muc";
@@ -78,13 +81,23 @@ export default async function CheckupPage({ params }: PageProps<"/[lang]/kham-da
   const lang = (await params).lang as Lang;
   const d = t(lang);
   const x = TEXT[lang];
-  const [models, stress, vncma] = await Promise.all([getModelPortfolios(), getStressScenarios(), getVncma()]);
+  const [models, stress, vncma, funds] = await Promise.all([getModelPortfolios(), getStressScenarios(), getVncma(), getFundStats()]);
   const mixes: ModelWeights[] =
     models?.portfolios.map((p) => ({
       id: p.id,
       name: lang === "vi" ? p.name : p.name_en,
       weights: p.weights.map((w) => ({ asset_class: w.asset_class, percent: w.percent })),
     })) ?? [];
+  const stats: ModelStats[] =
+    models?.portfolios.map((p, i) => ({ ...mixes[i], expectedReturn: Number(p.expected_return), volatility: Number(p.volatility) })) ?? [];
+  const extras = vncma
+    ? {
+        models: stats,
+        returns: Object.fromEntries(vncma.classes.map((c) => [c.id, Number(c.expected_return)])),
+        fees: funds ? classFees(funds.funds, funds.as_of) : null,
+        taxes: taxTable(vncma.classes),
+      }
+    : null;
   const sat = models?.satellite ?? null;
   const quarter = sat ? ((lang === "vi" ? sat.quarter : sat.quarter_en) ?? sat.house_view) : null;
   const satellites: ModelWeights[] =
@@ -121,7 +134,7 @@ export default async function CheckupPage({ params }: PageProps<"/[lang]/kham-da
         models={mixes}
         satellites={satellites}
         satelliteLabel={quarter ? (lang === "vi" ? `Vệ tinh, theo Góc nhìn ${quarter}` : `Satellite, SoiVí view ${quarter}`) : null}
-        scenarios={scenarios} release={stress?.release ?? vncma?.version ?? null} />
+        scenarios={scenarios} release={stress?.release ?? vncma?.version ?? null} extras={extras} />
 
       {stress ? (
         <section aria-labelledby="scenarios" className="space-y-4">

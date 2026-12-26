@@ -18,8 +18,12 @@ import {
   type Warning,
 } from "@/lib/checkup";
 import { GradualPlan } from "@/components/GradualPlan";
+import { PortfolioProperties } from "@/components/PortfolioProperties";
+import type { ClassFees } from "@/lib/fees";
 import { vnd, type Lang } from "@/lib/format";
 import { href } from "@/lib/i18n";
+import type { ModelStats } from "@/lib/properties";
+import type { TaxTable } from "@/lib/tax";
 
 const BALANCE_STORE = "soivi.balance.v1"; // written by /bang-can-doi only when the visitor asks
 
@@ -210,6 +214,7 @@ export function PortfolioCheckup({
   satelliteLabel = null,
   scenarios,
   release,
+  extras = null,
 }: {
   lang: Lang;
   models: ModelWeights[];
@@ -218,6 +223,8 @@ export function PortfolioCheckup({
   satelliteLabel?: string | null;
   scenarios: StressScenario[];
   release: string | null;
+  // For the four properties: Core model stats, VNCMA class returns, fund fees and tax.
+  extras?: { models: ModelStats[]; returns: Record<string, number>; fees: ClassFees | null; taxes: TaxTable | null } | null;
 }) {
   const x = TEXT[lang];
   const [rows, setRows] = useState<Row[]>(() => example(lang));
@@ -431,6 +438,8 @@ export function PortfolioCheckup({
               <p className="t-small text-muted">{x.driftNote}</p>
             </div>
           ) : null}
+
+          {extras && result.liquid ? <PortfolioProperties lang={lang} result={result} {...extras} /> : null}
 
           {result.drift && model && result.liquid ? (
             <GradualPlan key={`${model.id}-${result.liquid}`} lang={lang} groups={result.groups} liquid={result.liquid} model={model} names={x.groups} />

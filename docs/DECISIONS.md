@@ -2090,3 +2090,18 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
 - Prices are held still, so the result is a plan for the next months, to redo each quarter. The page says that
   spreading an entry out does not raise the expected return; it lowers the regret of investing just before a
   fall, at the cost of holding deposits longer.
+
+## 2026-12-26: Four properties of a portfolio on the check-up
+
+- `/kham-danh-muc` now grades the visitor's portfolio on four properties (`web/lib/properties.ts`), each ok /
+  watch / act from a fixed, published SoiVí threshold:
+  - Diversification: effective number of groups (1 / HHI) at least 3, and no group or holding above the
+    concentration limits already on the page; 2 to 3, or any concentration, is "watch".
+  - Liquidity: at least 40% of everything sellable within days (all but property); 20 to 40% is "watch".
+  - Costs and tax: yearly fund cost (median of open-ended funds that list a fee, when held through funds) plus
+    personal income tax (Law 109/2025/QH15, as in the goal simulation) under 15% of the mix's expected return
+    (VNCMA class returns, cash at hand at zero); 15 to 25% is "watch". Brokerage fees are left out.
+  - Fit with the horizon: equity share at most 5 points above the riskiest model portfolio whose minimum
+    holding period fits the years until the money is needed; 5 to 15 points is "watch".
+- The visitor gives the horizon and whether shares and bonds are held through funds or directly; nothing is
+  stored. Thresholds are SoiVí's own, chosen to be simple and public, not taken from any publication.
