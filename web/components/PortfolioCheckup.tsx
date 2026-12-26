@@ -17,6 +17,7 @@ import {
   type StressScenario,
   type Warning,
 } from "@/lib/checkup";
+import { GradualPlan } from "@/components/GradualPlan";
 import { vnd, type Lang } from "@/lib/format";
 import { href } from "@/lib/i18n";
 
@@ -429,6 +430,10 @@ export function PortfolioCheckup({
               </div>
               <p className="t-small text-muted">{x.driftNote}</p>
             </div>
+          ) : null}
+
+          {result.drift && model && result.liquid ? (
+            <GradualPlan key={`${model.id}-${result.liquid}`} lang={lang} groups={result.groups} liquid={result.liquid} model={model} names={x.groups} />
           ) : null}
 
           <div className="space-y-2">

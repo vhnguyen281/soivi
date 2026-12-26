@@ -2076,3 +2076,17 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
 - Why 5%: a public, simple threshold that gives horizons in the range common in planning practice; derived
   from approved VNCMA figures, not copied from any publication. Normal returns understate crashes, so it is a
   floor, said so on the page.
+
+## 2026-12-26: Gradual rebalancing with new money (DCA) on the portfolio check-up
+
+- `/kham-danh-muc` now shows, after the drift table, how to split each month's new money so the portfolio moves
+  towards the model without selling (`web/lib/dca.ts`), and how to move a surplus of deposits into the model
+  evenly over 6, 12 or 24 months instead of all at once.
+- Buy-only rule: on the new total, each group's shortfall against the model is filled first; if the money does
+  not cover them all it is shared in proportion to the shortfalls; any rest follows the model weights. Moved
+  deposits go only to the non-cash groups, by their shortfall on the whole portfolio. "On target" means every
+  group within 5 percentage points; past 10 years the page says new money alone is not enough and names the
+  options (move deposits, add more, consider selling what is too high), without telling anyone to sell.
+- Prices are held still, so the result is a plan for the next months, to redo each quarter. The page says that
+  spreading an entry out does not raise the expected return; it lowers the regret of investing just before a
+  fall, at the cost of holding deposits longer.
