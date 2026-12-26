@@ -2105,3 +2105,15 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
     holding period fits the years until the money is needed; 5 to 15 points is "watch".
 - The visitor gives the horizon and whether shares and bonds are held through funds or directly; nothing is
   stored. Thresholds are SoiVí's own, chosen to be simple and public, not taken from any publication.
+
+## 2026-12-26: Sample households on the balance sheet and the check-up
+
+- `/bang-can-doi` and `/kham-danh-muc` offer four sample households (`web/lib/presets.ts`) so a first visit can
+  try the tools without typing: a young family (the old example), a senior executive with many employer
+  shares, a property-heavy household with large loans, and a business owner with uneven income.
+- Each shows a different problem, checked by tests: the family and the executive pass the foundations; the
+  property household gets "build safety first" (debt payments above 40% of income, no life cover); the owner
+  gets it for dependents without life cover; the executive's employer shares show as a concentration on the
+  check-up.
+- Figures are illustrative and set by SoiVí, say so on the page, and describe no real person. The personas
+  echo common planning archetypes; no figure comes from the 2027 outlook book read today.

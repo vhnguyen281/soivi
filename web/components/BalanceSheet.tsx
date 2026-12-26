@@ -21,6 +21,7 @@ import { vnd, type Lang } from "@/lib/format";
 import { href } from "@/lib/i18n";
 import type { Protection } from "@/lib/health";
 import { parseHistory, type Snapshot } from "@/lib/monitor";
+import { preset, PRESET_NAMES, PRESETS, type PresetId } from "@/lib/presets";
 
 import { HealthCheck } from "./HealthCheck";
 import { Monitor } from "./Monitor";
@@ -43,6 +44,15 @@ const COLOUR: Record<Part, string> = {
 
 const TEXT = {
   vi: {
+    presets: "Thử với một hồ sơ mẫu",
+    presetPick: "Chọn hồ sơ",
+    presetShows: {
+      family: "Nền tảng đã ổn; xem mục tiêu nào còn thiếu tiền góp.",
+      executive: "Nền tảng tốt, nhưng 55% phần đầu tư là cổ phiếu công ty đang làm: cùng một rủi ro với thu nhập. Trang Khám danh mục chỉ ra điểm tập trung này.",
+      property: "Tài sản lớn nhưng kẹt trong bất động sản: trả nợ quá 40% thu nhập, ít tiền dự phòng, chưa có bảo hiểm nhân thọ.",
+      owner: "Gần hết tài sản nằm trong doanh nghiệp, thu nhập không đều, người phụ thuộc chưa có bảo hiểm nhân thọ.",
+    } satisfies Record<PresetId, string>,
+    presetNote: "Hồ sơ minh hoạ do SoiVí tự đặt số, không phải người thật. Chọn hồ sơ sẽ thay các số đang nhập.",
     general: "Thông tin chung",
     age: "Tuổi hiện nay",
     retire: "Tuổi nghỉ hưu dự kiến",
@@ -170,6 +180,15 @@ const TEXT = {
     prepared: (d: string) => `Lập ngày ${d} trên SoiVí. Chỉ để tham khảo, không phải lời khuyên đầu tư cho cá nhân bạn.`,
   },
   en: {
+    presets: "Try a sample household",
+    presetPick: "Choose one",
+    presetShows: {
+      family: "The foundations are in place; see which goals are short of savings.",
+      executive: "Good foundations, but 55% of the investments are the employer's shares: the same risk as the salary. The portfolio check-up points out this concentration.",
+      property: "Large assets locked in property: debt payments above 40% of income, a thin reserve, no life cover.",
+      owner: "Most of the wealth is in the business, income is uneven, and dependents have no life cover.",
+    } satisfies Record<PresetId, string>,
+    presetNote: "Illustrative households with figures set by SoiVí, not real people. Choosing one replaces what you have typed.",
     general: "About you",
     age: "Age today",
     retire: "Planned retirement age",
@@ -330,38 +349,8 @@ type Form = {
   history: Snapshot[]; // reviews kept for monitoring (step 8)
 };
 
-function example(lang: Lang): Form {
-  const vi = lang === "vi";
-  return {
-    age: "38",
-    retirementAge: "60",
-    lifeExpectancy: "85",
-    job: "average",
-    monthlyIncome: "45000000",
-    annualBonus: "60000000",
-    incomeGrowth: "1",
-    monthlySpending: "25000000",
-    retirementSpending: "18000000",
-    monthlyPension: "7000000",
-    monthlyDebtPayment: "8000000",
-    assets: [
-      { kind: "deposit", name: vi ? "Tiết kiệm" : "Savings", value: "400000000" },
-      { kind: "stock", name: vi ? "Quỹ cổ phiếu" : "Equity fund", value: "300000000" },
-      { kind: "gold", name: "SJC", value: "150000000" },
-      { kind: "home", name: vi ? "Căn hộ" : "Flat", value: "3500000000" },
-    ],
-    debts: [{ name: vi ? "Vay mua nhà" : "Mortgage", balance: "900000000" }],
-    goals: [
-      { name: vi ? "Học đại học cho con" : "Child's university", amount: "800000000", years: "10", essential: true },
-      { name: vi ? "Đổi xe" : "New car", amount: "600000000", years: "5", essential: false },
-    ],
-    level: "3",
-    months: "6",
-    dependents: true,
-    lifeCover: true,
-    healthCover: true,
-    history: [],
-  };
+function example(lang: Lang, id: PresetId = "family"): Form {
+  return { ...preset(id, lang), history: [] };
 }
 
 const num = (v: string, lo: number, hi: number, fallback = lo) => {
@@ -444,6 +433,7 @@ export function BalanceSheet({
 }) {
   const x = TEXT[lang];
   const [form, setForm] = useState<Form>(() => example(lang));
+  const [presetId, setPresetId] = useState<PresetId | "">("");
   const [remember, setRemember] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [fileError, setFileError] = useState(false);
@@ -556,6 +546,35 @@ export function BalanceSheet({
         <p role="note" className="sv-note">
           <span>{x.privacy}</span>
         </p>
+
+        <section className="sv-panel space-y-3" aria-labelledby="presets-title">
+          <h2 id="presets-title" className="t-h3">
+            {x.presets}
+          </h2>
+          <label className="sv-field">
+            {x.presetPick}
+            <select
+              value={presetId}
+              onChange={(e) => {
+                const id = e.target.value as PresetId | "";
+                setPresetId(id);
+                if (id) {
+                  setForm(example(lang, id));
+                  setResult(null);
+                }
+              }}
+            >
+              <option value="">—</option>
+              {PRESETS.map((id) => (
+                <option key={id} value={id}>
+                  {PRESET_NAMES[lang][id]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {presetId ? <p className="t-small">{x.presetShows[presetId]}</p> : null}
+          <p className="t-small text-muted">{x.presetNote}</p>
+        </section>
 
         <section className="sv-panel space-y-4">
           <h2 className="t-h3">{x.general}</h2>

@@ -22,6 +22,7 @@ import { PortfolioProperties } from "@/components/PortfolioProperties";
 import type { ClassFees } from "@/lib/fees";
 import { vnd, type Lang } from "@/lib/format";
 import { href } from "@/lib/i18n";
+import { preset, PRESET_NAMES, PRESETS, type PresetId } from "@/lib/presets";
 import type { ModelStats } from "@/lib/properties";
 import type { TaxTable } from "@/lib/tax";
 
@@ -40,6 +41,8 @@ const TEXT = {
     imported: (n: number, skipped: number) =>
       `Đã lấy ${n} khoản từ bảng cân đối${skipped ? `; bỏ qua ${skipped} khoản (nhà đang ở, vốn kinh doanh, khác)` : ""}. Cổ phiếu được tính là vốn hoá lớn; sửa lại nếu cần.`,
     noSaved: "Chưa có bảng cân đối được lưu trên trình duyệt này.",
+    preset: "Hoặc thử hồ sơ mẫu",
+    presetLoaded: (name: string) => `Đã điền danh mục của hồ sơ mẫu "${name}" (số minh hoạ, không phải người thật); nhà ở và phần vốn doanh nghiệp không tính vào đây.`,
     level: "So với danh mục mẫu",
     variant: "Bản",
     core: "Lõi (dài hạn)",
@@ -76,13 +79,13 @@ const TEXT = {
     warn: (w: Warning, g: Record<Group, string>): string => {
       switch (w.kind) {
         case "group":
-          return `${g[w.group]} chiếm ${w.percent}% phần đầu tư (ngưỡng ${LIMITS.group}%).`;
+          return `${g[w.group]} chiếm ${String(w.percent).replace(".", ",")}% phần đầu tư (ngưỡng ${LIMITS.group}%).`;
         case "holding":
-          return `Một khoản${w.name ? ` (${w.name})` : ""} chiếm ${w.percent}% phần đầu tư (ngưỡng ${LIMITS.holding}%). Một cổ phiếu hay một quỹ có thể giảm mạnh hơn cả thị trường.`;
+          return `Một khoản${w.name ? ` (${w.name})` : ""} chiếm ${String(w.percent).replace(".", ",")}% phần đầu tư (ngưỡng ${LIMITS.holding}%). Một cổ phiếu hay một quỹ có thể giảm mạnh hơn cả thị trường.`;
         case "property":
-          return `Bất động sản chiếm ${w.percent}% tổng tài sản (ngưỡng ${LIMITS.property}%): khó bán nhanh khi cần tiền.`;
+          return `Bất động sản chiếm ${String(w.percent).replace(".", ",")}% tổng tài sản (ngưỡng ${LIMITS.property}%): khó bán nhanh khi cần tiền.`;
         case "cash":
-          return `Tiền gửi và tiền mặt chiếm ${w.percent}% phần đầu tư, nhiều hơn mức hồ sơ rủi ro của bạn cần (ngưỡng ${LIMITS.cash}%). Với mục tiêu dài hạn, lạm phát có thể ăn mòn phần này.`;
+          return `Tiền gửi và tiền mặt chiếm ${String(w.percent).replace(".", ",")}% phần đầu tư, nhiều hơn mức hồ sơ rủi ro của bạn cần (ngưỡng ${LIMITS.cash}%). Với mục tiêu dài hạn, lạm phát có thể ăn mòn phần này.`;
         case "empty":
           return "Chưa có khoản đầu tư nào ngoài bất động sản.";
       }
@@ -118,6 +121,8 @@ const TEXT = {
     imported: (n: number, skipped: number) =>
       `Took ${n} holdings from the balance sheet${skipped ? `; left out ${skipped} (home, business stake, other)` : ""}. Stocks are taken as large caps; change them if needed.`,
     noSaved: "No balance sheet is saved in this browser.",
+    preset: "Or try a sample household",
+    presetLoaded: (name: string) => `Filled in the holdings of the sample "${name}" (illustrative figures, not a real person); the home and business stakes are not counted here.`,
     level: "Compare with the model portfolio",
     variant: "Version",
     core: "Core (long term)",
@@ -262,6 +267,15 @@ export function PortfolioCheckup({
     setMessage(x.imported(holdings.length, skipped));
   }
 
+  function loadPreset(id: PresetId) {
+    const p = preset(id, lang);
+    const { holdings } = fromBalanceSheet({ assets: p.assets });
+    setRows(holdings.map((h) => ({ kind: h.kind, name: h.name, value: String(h.value) })));
+    setLevel(Math.min(Number(p.level), Math.max(1, models.length)));
+    setResult(null);
+    setMessage(x.presetLoaded(PRESET_NAMES[lang][id]));
+  }
+
   function run(event: React.FormEvent) {
     event.preventDefault();
     const holdings: Holding[] = rows.map((r) => ({ kind: r.kind, name: r.name.trim(), value: Number(r.value) || 0 }));
@@ -279,9 +293,25 @@ export function PortfolioCheckup({
         <section className="sv-panel space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="t-h3">{x.holdings}</h2>
-            <button type="button" className="sv-btn sv-btn--secondary sv-btn--sm" onClick={importSheet}>
-              {x.import}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="sv-btn sv-btn--secondary sv-btn--sm" onClick={importSheet}>
+                {x.import}
+              </button>
+              <select
+                aria-label={x.preset}
+                className="sv-input"
+                style={{ minHeight: 40, width: "auto", fontSize: 14 }}
+                value=""
+                onChange={(e) => e.target.value && loadPreset(e.target.value as PresetId)}
+              >
+                <option value="">{x.preset}</option>
+                {PRESETS.map((id) => (
+                  <option key={id} value={id}>
+                    {PRESET_NAMES[lang][id]}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           {message ? (
             <p className="t-small text-muted" aria-live="polite">
