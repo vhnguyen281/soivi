@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui";
 import { getModelPortfolios } from "@/lib/api";
 import { classLink } from "@/lib/classLinks";
 import { date, type Lang } from "@/lib/format";
+import { minYears } from "@/lib/horizon";
 import { href, t } from "@/lib/i18n";
 import type { ModelPortfolio, SatellitePortfolio } from "@/lib/types";
 import { breadcrumbs, pageMetadata } from "@/lib/seo";
@@ -55,6 +56,10 @@ const TEXT = {
     expected: "Kỳ vọng",
     vol: "Biến động",
     perYear: "%/năm",
+    hold: "Giữ tối thiểu",
+    years: (n: number) => `${n} năm`,
+    holdText:
+      "Giữ tối thiểu: số năm nên giữ danh mục để khả năng cuối kỳ còn ít tiền hơn số đã bỏ vào không quá 5%, theo giả định VNCMA và trước chi phí. Sau chi phí quỹ thì cần lâu hơn; trang Mục tiêu tính cho trường hợp của bạn. Tiền cần dùng sớm hơn thời gian này nên để ở danh mục thận trọng hơn.",
     table: "Tỷ trọng (%)",
     portfolio: "Danh mục",
     how: "Cách tính",
@@ -82,6 +87,10 @@ const TEXT = {
     expected: "Expected",
     vol: "Volatility",
     perYear: "% a year",
+    hold: "Hold at least",
+    years: (n: number) => (n === 1 ? "1 year" : `${n} years`),
+    holdText:
+      "Hold at least: how many years to keep the portfolio so the chance of ending with less money than was put in is at most 5%, on the VNCMA assumptions and before costs. After fund costs it takes longer; the Goals page works it out for your case. Money you need sooner than this belongs in a more cautious portfolio.",
     table: "Weights (%)",
     portfolio: "Portfolio",
     how: "How they are built",
@@ -110,7 +119,7 @@ function Bars({ items, label, x, lang }: { items: (ModelPortfolio | SatellitePor
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="t-h3">{lang === "vi" ? p.name : p.name_en}</h3>
             <p className="t-small text-muted tabular-nums">
-              {x.expected} <b className="text-ink">{num(p.expected_return, lang)}</b> · {x.vol} {num(p.volatility, lang)} {x.perYear}
+              {x.expected} <b className="text-ink">{num(p.expected_return, lang)}</b> · {x.vol} {num(p.volatility, lang)} {x.perYear} · {x.hold} {x.years(minYears(Number(p.expected_return), Number(p.volatility)))}
             </p>
           </div>
           <div className="mp-bar" role="img" aria-label={p.weights.map((w) => `${label(w.asset_class)} ${w.percent}%`).join(", ")}>
@@ -144,6 +153,7 @@ function Table({ id, items, classes, label, x, lang }: { id: string; items: (Mod
             ))}
             <th scope="col" className="text-right">{x.expected}</th>
             <th scope="col" className="text-right">{x.vol}</th>
+            <th scope="col" className="text-right">{x.hold}</th>
           </tr>
         </thead>
         <tbody>
@@ -158,6 +168,7 @@ function Table({ id, items, classes, label, x, lang }: { id: string; items: (Mod
               ))}
               <td className="text-right font-semibold tabular-nums">{num(p.expected_return, lang)}</td>
               <td className="text-right tabular-nums">{num(p.volatility, lang)}</td>
+              <td className="text-right tabular-nums">{x.years(minYears(Number(p.expected_return), Number(p.volatility)))}</td>
             </tr>
           ))}
         </tbody>
@@ -223,6 +234,7 @@ export default async function ModelPortfoliosPage({ params }: PageProps<"/[lang]
               {x.table}
             </h2>
             <Table id="mp-table" items={data.portfolios} classes={classes} label={label} x={x} lang={lang} />
+            <p className="t-small text-muted">{x.holdText}</p>
           </section>
 
           {sat ? (

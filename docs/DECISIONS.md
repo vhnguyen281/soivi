@@ -2059,3 +2059,20 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
   whole corporate bond return is treated as coupon; the one-off sale tax is spread over the horizon,
   (1 − s)^(1/years); no turnover inside the horizon. Bank deposits stay untaxed, so the gap between deposits and
   shares held directly is a little wider than before tax.
+
+## 2026-12-26: Minimum holding period per model portfolio
+
+- Each model portfolio now carries a minimum holding period (`web/lib/horizon.ts`): the whole years after which
+  the chance of ending with less money than was put in (nominal, before inflation) is at most 5%, on the same
+  lognormal model as the goal simulation: T >= (1.645 × σ / ln(1 + G))², at least one year.
+- 2027Q1, before costs: 1 / 2 / 4 / 5 / 7 years for the five levels. Shown on `/danh-muc-mau` (marked "before
+  costs"). The goal planner and the plan report work it out after the costs and tax the visitor chose, so it is
+  longer there (Growth with fund costs: 7 years), mark portfolios that need longer than the goal's horizon and
+  name the riskiest one that fits.
+- Goals-based allocation (`buckets.ts`) picks each goal's portfolio the same way, replacing the fixed 3/7-year
+  table: the riskiest whose minimum fits the goal's years, one level more cautious for an essential goal, capped
+  by the visitor's risk level. A 2-year aspirational goal now gets level 2 instead of 1; a 5-year essential goal
+  level 3 instead of 2. It uses the before-cost figures, as the allocation does.
+- Why 5%: a public, simple threshold that gives horizons in the range common in planning practice; derived
+  from approved VNCMA figures, not copied from any publication. Normal returns understate crashes, so it is a
+  floor, said so on the page.

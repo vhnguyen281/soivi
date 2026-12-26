@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { FeeChoice } from "@/components/FeeChoice";
 import { DEFAULT_CUSTOM_FEE, holdingOf, netOfFee, routeFee, type ClassFees, type FeeRoute } from "@/lib/fees";
+import { longestFit, minYears } from "@/lib/horizon";
 import { portfolioTax, yearlyTax, type TaxTable } from "@/lib/tax";
 
 import { vnd, vndShort, type Lang } from "@/lib/format";
@@ -54,6 +55,11 @@ const TEXT = {
     needed: `Cần góp/tháng để có ${Math.round(TARGET_PROBABILITY * 100)}% khả năng`,
     none: "đã đủ",
     picked: "gợi ý cho bạn",
+    tooShort: (n: number) => `cần giữ ≥ ${n} năm`,
+    fit: (y: number, name: string) =>
+      `Với ${y} năm, danh mục rủi ro nhất nên dùng là ${name}. Danh mục được đánh dấu cần giữ lâu hơn để khả năng còn ít tiền hơn số đã bỏ vào không quá 5% (sau chi phí và thuế bạn chọn).`,
+    fitNone: (y: number) =>
+      `Với ${y} năm, kể cả danh mục thận trọng nhất cũng chưa đủ thời gian: tiền cần dùng trong ${y} năm nên để ở tiền gửi.`,
     expectedNet: "Lợi nhuận kỳ vọng/năm, sau chi phí và thuế",
     note: "Kết quả mô phỏng 4.000 kịch bản thị trường cho mỗi danh mục, dựa trên giả định VNCMA, sau chi phí đầu tư bạn chọn và thuế thu nhập cá nhân nếu bạn chọn tính thuế. Mọi tính toán chạy trên máy của bạn; SoiVí không lưu các con số bạn nhập.",
   },
@@ -90,6 +96,11 @@ const TEXT = {
     needed: `Monthly amount for a ${Math.round(TARGET_PROBABILITY * 100)}% chance`,
     none: "already met",
     picked: "suggested for you",
+    tooShort: (n: number) => `hold ≥ ${n} years`,
+    fit: (y: number, name: string) =>
+      `Over ${y} ${y === 1 ? "year" : "years"}, the riskiest portfolio to use is ${name}. The marked ones need longer to keep the chance of ending with less money than was put in at 5% or under (after the costs and tax you chose).`,
+    fitNone: (y: number) =>
+      `Over ${y} ${y === 1 ? "year" : "years"}, even the most cautious portfolio needs longer: money needed within ${y} ${y === 1 ? "year" : "years"} belongs in deposits.`,
     expectedNet: "Expected return a year, after costs and tax",
     note: "4,000 simulated market paths per portfolio on the VNCMA assumptions, after the investment costs you chose and, if you ticked it, personal income tax. Everything runs on your device; SoiVí stores nothing you type.",
   },
@@ -235,12 +246,21 @@ export function GoalPlanner({
             </div>
           ) : null}
           <h3 className="t-h3">{x.chance}</h3>
+          {(() => {
+            const fit = longestFit(used, input.years);
+            const ok = minYears(used[0].expectedReturn, used[0].volatility) <= input.years;
+            return <p className="t-small text-muted">{ok ? x.fit(input.years, used[fit - 1].name) : x.fitNone(input.years)}</p>;
+          })()}
           <ul className="space-y-3">
-            {results.map((r) => (
+            {results.map((r, i) => (
               <li key={r.id} className="grid grid-cols-[10rem_1fr_3.5rem] items-center gap-3 max-sm:grid-cols-[1fr_3.5rem]">
                 <span className="t-small font-semibold max-sm:col-span-2">
                   {r.name}
                   {r.id === picked ? <span className="sv-badge sv-badge--jade ml-2">{x.picked}</span> : null}
+                  {(() => {
+                    const n = minYears(used[i].expectedReturn, used[i].volatility);
+                    return n > input.years ? <span className="sv-badge sv-badge--warn ml-2">{x.tooShort(Number.isFinite(n) ? n : 40)}</span> : null;
+                  })()}
                 </span>
                 <span className="goal-track" aria-hidden="true">
                   <span className="goal-fill" style={{ width: `${Math.round(r.base.probability * 100)}%` }} />

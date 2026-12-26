@@ -4,7 +4,8 @@
  *
  * 1. Liquidity: `months` of spending, held in deposits.
  * 2. Goals: each goal gets the amount that reaches it with a required confidence, in a model portfolio chosen
- *    by its horizon and priority (never riskier than the visitor's risk level). Essential goals need 90%
+ *    by its horizon and priority: the riskiest one whose minimum holding period (lib/horizon.ts) fits the goal's
+ *    years, one level more cautious for an essential goal, never riskier than the visitor's risk level. Essential goals need 90%
  *    confidence, aspirational goals 60%. The amount is the confidence-quantile of goal / growth over simulated
  *    paths, so A * growth >= goal on that share of paths.
  * 3. Growth: whatever is left, in the visitor's own model portfolio.
@@ -12,6 +13,7 @@
  */
 
 import { quantile, simulatePaths } from "./goals.ts";
+import { longestFit } from "./horizon.ts";
 
 export type ModelMix = {
   id: string;
@@ -57,9 +59,9 @@ export type Allocation = {
 export const CONFIDENCE = { essential: 0.9, aspirational: 0.6 };
 const PATHS = 2000;
 
-/** Model portfolio level (1..5) for a goal: shorter and more essential means more cautious. */
-export function goalLevel(goal: Goal, riskLevel: number): number {
-  const byHorizon = goal.years < 3 ? 1 : goal.years < 7 ? (goal.essential ? 2 : 3) : goal.essential ? 3 : 5;
+/** Model portfolio level (1..n) for a goal: shorter and more essential means more cautious. */
+export function goalLevel(goal: Goal, riskLevel: number, mixes: Pick<ModelMix, "expectedReturn" | "volatility">[]): number {
+  const byHorizon = longestFit(mixes, goal.years) - (goal.essential ? 1 : 0);
   return Math.max(1, Math.min(byHorizon, riskLevel));
 }
 
@@ -84,7 +86,7 @@ export function allocate(input: BucketInput, mixes: ModelMix[]): Allocation {
     .sort((a, b) => Number(b.goal.essential) - Number(a.goal.essential) || a.goal.years - b.goal.years);
   const goals: GoalBucket[] = [];
   for (const { goal, index } of ordered) {
-    const portfolio = pick(goalLevel(goal, input.riskLevel));
+    const portfolio = pick(goalLevel(goal, input.riskLevel, mixes));
     const confidence = goal.essential ? CONFIDENCE.essential : CONFIDENCE.aspirational;
     const needed = amountNeeded(goal, portfolio, confidence, input.inflation, 4049 + 31 * index);
     const funded = Math.min(left, needed);

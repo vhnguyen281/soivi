@@ -10,6 +10,7 @@ import { classLink } from "@/lib/classLinks";
 import { DEFAULT_CUSTOM_FEE, holdingOf, netOfFee, routeFee, type ClassFees, type FeeRoute } from "@/lib/fees";
 import { vnd, vndShort, type Lang } from "@/lib/format";
 import { LEVER_GOAL, LEVER_MONTHLY, LEVER_YEARS, levers, plan, type Lever, type PortfolioInput } from "@/lib/goals";
+import { longestFit, minYears } from "@/lib/horizon";
 import { href } from "@/lib/i18n";
 import { portfolioTax, yearlyTax, type TaxTable } from "@/lib/tax";
 
@@ -42,6 +43,10 @@ const TEXT = {
     s1text: (n: string, r: string, v: string) => `Danh mục mẫu ${n}: lợi nhuận kỳ vọng ${r}/năm, độ biến động ${v}/năm (VNCMA, 10 năm).`,
     s1net: (f: string | null, t: string | null, r: string) =>
       `Sau ${[f && `chi phí ${f}/năm`, t && `thuế khoảng ${t}/năm`].filter(Boolean).join(" và ")}, lợi nhuận kỳ vọng còn ${r}/năm. Mọi con số bên dưới đã trừ ${f && t ? "các khoản" : f ? "chi phí" : "thuế"} này.`,
+    short: (name: string, n: number, y: number, fit: string) =>
+      `${name} cần giữ ít nhất ${n} năm (sau chi phí và thuế) để khả năng còn ít tiền hơn số đã bỏ vào không quá 5%; mục tiêu này chỉ có ${y} năm. Với ${y} năm, mức rủi ro nhất nên dùng là ${fit}.`,
+    shortNone: (name: string, y: number) =>
+      `${name} và mọi danh mục mẫu cần giữ lâu hơn ${y} năm để khả năng lỗ không quá 5%: tiền cần dùng trong ${y} năm nên để ở tiền gửi.`,
     fundTax: "Giữ chứng chỉ quỹ mở từ 2 năm được miễn thuế khi bán (Luật 109/2025/QH15, Điều 5), nên thuế gần như bằng 0.",
     s1gross: "Báo cáo này chưa trừ chi phí đầu tư và thuế, nên kết quả đẹp hơn thực tế.",
     costGap: (p: string, m: string) => `Nếu không có chi phí và thuế: khả năng ${p}, kết quả giữa cao hơn ${m}. Đó là phần chi phí và thuế lấy đi.`,
@@ -95,6 +100,10 @@ const TEXT = {
     s1text: (n: string, r: string, v: string) => `${n} model portfolio: expected return ${r} a year, volatility ${v} a year (VNCMA, 10 years).`,
     s1net: (f: string | null, t: string | null, r: string) =>
       `After ${[f && `costs of ${f} a year`, t && `tax of about ${t} a year`].filter(Boolean).join(" and ")}, the expected return is ${r} a year. Every figure below has ${f && t ? "these" : f ? "this cost" : "this tax"} taken off.`,
+    short: (name: string, n: number, y: number, fit: string) =>
+      `${name} needs holding for at least ${n} years (after costs and tax) to keep the chance of ending with less money than was put in at 5% or under; this goal has ${y}. Over ${y} ${y === 1 ? "year" : "years"}, the riskiest level to use is ${fit}.`,
+    shortNone: (name: string, y: number) =>
+      `${name} and every model portfolio need longer than ${y} ${y === 1 ? "year" : "years"} to keep the chance of a loss at 5% or under: money needed that soon belongs in deposits.`,
     fundTax: "Open-ended fund certificates held 2 years or more are exempt on sale (Law 109/2025/QH15, Article 5), so the tax is close to nothing.",
     s1gross: "This report leaves investment costs and tax out, so the result looks better than it will be.",
     costGap: (p: string, m: string) => `With no costs or tax: a ${p} chance, and a middle outcome ${m} higher. That is what costs and tax take.`,
@@ -285,6 +294,17 @@ export function PlanReport({
                   : x.s1gross}
                 {taxOn && taxes && route === "funds" && round2(tax) === 0 ? ` ${x.fundTax}` : null}
               </p>
+              {(() => {
+                const n = minYears(net[level - 1].expectedReturn, net[level - 1].volatility);
+                if (n <= years) return null;
+                const fits = minYears(net[0].expectedReturn, net[0].volatility) <= years;
+                const fit = net[longestFit(net, years) - 1];
+                return (
+                  <p className="sv-note block t-small">
+                    {fits ? x.short(p.name, Number.isFinite(n) ? n : 40, years, `${longestFit(net, years)}. ${fit.name}`) : x.shortNone(p.name, years)}
+                  </p>
+                );
+              })()}
             </div>
             <div className="sv-panel space-y-3">
               <h3 className="t-h3">{x.s3}</h3>

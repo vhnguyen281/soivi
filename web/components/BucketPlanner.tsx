@@ -59,7 +59,7 @@ const TEXT = {
     liquidityShort: (v: string) => `Chưa đủ quỹ thanh khoản: thiếu ${v}. Hãy ưu tiên phần này trước khi đầu tư.`,
     mix: "Toàn bộ tài sản theo lớp",
     banks: "Gợi ý gửi quỹ thanh khoản (12 tháng, lãi cao nhất đã kiểm tra)",
-    rules: `Mục tiêu thiết yếu cần ${CONFIDENCE.essential * 100}% chắc chắn, mục tiêu mong muốn ${CONFIDENCE.aspirational * 100}%. Mục tiêu gần và thiết yếu dùng danh mục thận trọng hơn, không bao giờ rủi ro hơn mức của bạn. Thiếu tiền thì mục tiêu mong muốn nhường trước.`,
+    rules: `Mục tiêu thiết yếu cần ${CONFIDENCE.essential * 100}% chắc chắn, mục tiêu mong muốn ${CONFIDENCE.aspirational * 100}%. Mỗi mục tiêu dùng danh mục rủi ro nhất mà thời gian giữ tối thiểu (khả năng lỗ không quá 5%, xem Danh mục mẫu) vừa với số năm còn lại; mục tiêu thiết yếu lùi thêm một mức, và không bao giờ rủi ro hơn mức của bạn. Thiếu tiền thì mục tiêu mong muốn nhường trước.`,
     note: "Tính trên máy của bạn; SoiVí không lưu con số nào. Để tham khảo, không phải lời khuyên đầu tư cho cá nhân bạn.",
   },
   en: {
@@ -94,7 +94,7 @@ const TEXT = {
     liquidityShort: (v: string) => `The liquidity reserve is short by ${v}. Build it before investing.`,
     mix: "All your money by asset class",
     banks: "Where to keep the reserve (12 months, highest checked rates)",
-    rules: `Essential goals need ${CONFIDENCE.essential * 100}% confidence, aspirational ${CONFIDENCE.aspirational * 100}%. Near and essential goals use more cautious portfolios, never riskier than your level. When money is short, aspirational goals give way first.`,
+    rules: `Essential goals need ${CONFIDENCE.essential * 100}% confidence, aspirational ${CONFIDENCE.aspirational * 100}%. Each goal uses the riskiest portfolio whose minimum holding period (at most a 5% chance of a loss, see Model portfolios) fits its years; essential goals go one level more cautious, and never riskier than your level. When money is short, aspirational goals give way first.`,
     note: "Calculated on your device; SoiVí stores nothing. For reference, not personal investment advice.",
   },
 };

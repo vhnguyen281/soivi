@@ -30,11 +30,13 @@ const input: BucketInput = {
   inflation: 4,
 };
 
-test("goal level follows horizon and priority, capped by the risk level", () => {
-  assert.equal(goalLevel({ name: "", amount: 1, years: 2, essential: false }, 5), 1);
-  assert.equal(goalLevel({ name: "", amount: 1, years: 5, essential: true }, 5), 2);
-  assert.equal(goalLevel({ name: "", amount: 1, years: 10, essential: false }, 5), 5);
-  assert.equal(goalLevel({ name: "", amount: 1, years: 10, essential: false }, 2), 2);
+test("goal level follows the minimum holding period and priority, capped by the risk level", () => {
+  // Minimum years of the test mixes: 1, 2, 4, 6, 7.
+  assert.equal(goalLevel({ name: "", amount: 1, years: 2, essential: false }, 5, mixes), 2);
+  assert.equal(goalLevel({ name: "", amount: 1, years: 2, essential: true }, 5, mixes), 1);
+  assert.equal(goalLevel({ name: "", amount: 1, years: 5, essential: true }, 5, mixes), 2);
+  assert.equal(goalLevel({ name: "", amount: 1, years: 10, essential: false }, 5, mixes), 5);
+  assert.equal(goalLevel({ name: "", amount: 1, years: 10, essential: false }, 2, mixes), 2);
 });
 
 test("with no volatility the amount needed is the discounted goal", () => {
