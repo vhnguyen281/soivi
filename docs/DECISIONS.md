@@ -2042,3 +2042,20 @@ No placeholder market assumptions are needed: VNCMA 2027.1 is published. API pat
   them read as "no", the cautious side. Nothing leaves the browser.
 - Prompted by a 2027 industry outlook book read on 2026-12-26; only public standards are cited, not its
   numbers or model portfolios.
+
+## 2026-12-26: Personal income tax in the goal simulation
+
+- The goal planner and plan report take personal income tax off the expected return, next to the investment
+  cost (`web/lib/tax.ts`), with a checkbox to leave it out. Rates come from the Law on Personal Income Tax
+  No. 109/2025/QH15 (in force 01/07/2026), read in full; the article is cited next to each rate in the code.
+- Deposit and government bond interest: exempt (Điều 4 khoản 6). Dividends and corporate bond interest: 5% of
+  each payment (Điều 3 khoản 3, Điều 12). Securities sold: 0.1% of the sale price (Điều 13 khoản 2). Gold bars:
+  0.1% of the sale price (Điều 19 khoản 2), counted although the Government has not set the start date yet.
+  Open-ended fund certificates held 2 years or more: exempt on sale (Điều 5 khoản 4).
+- Holding follows the cost route: "funds" means through open-ended funds (no tax after 2 years, funds assumed to
+  accumulate rather than pay out); "own figure" and "no costs" mean bought directly (5% of the VNCMA dividend
+  yield D/P, or of the corporate bond return, every year, and 0.1% on the sale).
+- SoiVí assumptions, not published values: the dividend yield is the one in the approved VNCMA formula; the
+  whole corporate bond return is treated as coupon; the one-off sale tax is spread over the horizon,
+  (1 − s)^(1/years); no turnover inside the horizon. Bank deposits stay untaxed, so the gap between deposits and
+  shares held directly is a little wider than before tax.

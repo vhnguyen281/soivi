@@ -7,10 +7,11 @@ import { FeeChoice } from "@/components/FeeChoice";
 import { scenarioChange, type StressScenario } from "@/lib/checkup";
 import { CLASS_COLOR, CLASS_NAMES } from "@/lib/classes";
 import { classLink } from "@/lib/classLinks";
-import { DEFAULT_CUSTOM_FEE, netOfFee, routeFee, type ClassFees, type FeeRoute } from "@/lib/fees";
+import { DEFAULT_CUSTOM_FEE, holdingOf, netOfFee, routeFee, type ClassFees, type FeeRoute } from "@/lib/fees";
 import { vnd, vndShort, type Lang } from "@/lib/format";
 import { LEVER_GOAL, LEVER_MONTHLY, LEVER_YEARS, levers, plan, type Lever, type PortfolioInput } from "@/lib/goals";
 import { href } from "@/lib/i18n";
+import { portfolioTax, yearlyTax, type TaxTable } from "@/lib/tax";
 
 /**
  * A one-page plan report (Phase 2, quick win A3): risk level, allocation (Core and Satellite),
@@ -39,9 +40,11 @@ const TEXT = {
     made: (d: string) => `Lập ngày ${d} trên SoiVí. Mọi con số tính ngay trên trình duyệt của bạn, không gửi đi đâu.`,
     s1: "1. Mức rủi ro",
     s1text: (n: string, r: string, v: string) => `Danh mục mẫu ${n}: lợi nhuận kỳ vọng ${r}/năm, độ biến động ${v}/năm (VNCMA, 10 năm).`,
-    s1net: (f: string, r: string) => `Sau chi phí ${f}/năm, lợi nhuận kỳ vọng còn ${r}/năm. Mọi con số bên dưới đã trừ chi phí này.`,
-    s1gross: "Báo cáo này chưa trừ chi phí đầu tư, nên kết quả đẹp hơn thực tế.",
-    costGap: (p: string, m: string) => `Nếu không có chi phí: khả năng ${p}, kết quả giữa cao hơn ${m}. Đó là phần chi phí lấy đi.`,
+    s1net: (f: string | null, t: string | null, r: string) =>
+      `Sau ${[f && `chi phí ${f}/năm`, t && `thuế khoảng ${t}/năm`].filter(Boolean).join(" và ")}, lợi nhuận kỳ vọng còn ${r}/năm. Mọi con số bên dưới đã trừ ${f && t ? "các khoản" : f ? "chi phí" : "thuế"} này.`,
+    fundTax: "Giữ chứng chỉ quỹ mở từ 2 năm được miễn thuế khi bán (Luật 109/2025/QH15, Điều 5), nên thuế gần như bằng 0.",
+    s1gross: "Báo cáo này chưa trừ chi phí đầu tư và thuế, nên kết quả đẹp hơn thực tế.",
+    costGap: (p: string, m: string) => `Nếu không có chi phí và thuế: khả năng ${p}, kết quả giữa cao hơn ${m}. Đó là phần chi phí và thuế lấy đi.`,
     s2: "3. Phân bổ tài sản",
     core: "Lõi (dài hạn)",
     sat: (q: string) => `Vệ tinh, nghiêng theo Góc nhìn ${q}`,
@@ -90,9 +93,11 @@ const TEXT = {
     made: (d: string) => `Made on ${d} with SoiVí. Every figure is worked out in your browser and sent nowhere.`,
     s1: "1. Risk level",
     s1text: (n: string, r: string, v: string) => `${n} model portfolio: expected return ${r} a year, volatility ${v} a year (VNCMA, 10 years).`,
-    s1net: (f: string, r: string) => `After costs of ${f} a year, the expected return is ${r} a year. Every figure below has this cost taken off.`,
-    s1gross: "This report leaves investment costs out, so the result looks better than it will be.",
-    costGap: (p: string, m: string) => `With no costs: a ${p} chance, and a middle outcome ${m} higher. That is what the costs take.`,
+    s1net: (f: string | null, t: string | null, r: string) =>
+      `After ${[f && `costs of ${f} a year`, t && `tax of about ${t} a year`].filter(Boolean).join(" and ")}, the expected return is ${r} a year. Every figure below has ${f && t ? "these" : f ? "this cost" : "this tax"} taken off.`,
+    fundTax: "Open-ended fund certificates held 2 years or more are exempt on sale (Law 109/2025/QH15, Article 5), so the tax is close to nothing.",
+    s1gross: "This report leaves investment costs and tax out, so the result looks better than it will be.",
+    costGap: (p: string, m: string) => `With no costs or tax: a ${p} chance, and a middle outcome ${m} higher. That is what costs and tax take.`,
     s2: "3. Asset allocation",
     core: "Core (long term)",
     sat: (q: string) => `Satellite, leaning with the SoiVí view ${q}`,
@@ -139,6 +144,7 @@ export function PlanReport({
   inflation,
   quarter,
   fees,
+  taxes,
 }: {
   lang: Lang;
   portfolios: ReportPortfolio[];
@@ -146,6 +152,7 @@ export function PlanReport({
   inflation: number;
   quarter: string | null;
   fees: ClassFees | null;
+  taxes: TaxTable | null;
 }) {
   const x = TEXT[lang];
   const nf = (v: number) => v.toLocaleString(lang === "vi" ? "vi-VN" : "en-US");
@@ -158,6 +165,7 @@ export function PlanReport({
   const [made, setMade] = useState<string | null>(null);
   const [route, setRoute] = useState<FeeRoute>(fees && (fees.bond !== null || fees.equity !== null) ? "funds" : "custom");
   const [custom, setCustom] = useState(DEFAULT_CUSTOM_FEE);
+  const [taxOn, setTaxOn] = useState(taxes !== null);
 
   // ?level= from the risk questionnaire.
   useEffect(() => {
@@ -168,27 +176,37 @@ export function PlanReport({
 
   const p = portfolios[level - 1];
   // Every portfolio net of its own yearly cost: a riskier one holds more funds of shares, so it costs more.
-  const net = useMemo(() => portfolios.map((q) => netOfFee(q, routeFee(route, q.weights, fees, custom))), [portfolios, route, fees, custom]);
+  // Tax (Law 109/2025/QH15) depends on how the portfolio is held and, for funds, on the horizon.
+  const taxOf = useMemo(
+    () => (q: ReportPortfolio) => (taxOn && taxes ? yearlyTax(portfolioTax(q.weights, taxes, holdingOf(route), years), years) : 0),
+    [taxOn, taxes, route, years],
+  );
+  const net = useMemo(
+    () => portfolios.map((q) => netOfFee(q, routeFee(route, q.weights, fees, custom), taxOf(q))),
+    [portfolios, route, fees, custom, taxOf],
+  );
   const fee = p ? routeFee(route, p.weights, fees, custom) : 0;
+  const tax = p ? taxOf(p) : 0;
+  const round2 = (v: number) => Math.round(v * 100) / 100;
 
   const result = useMemo(() => {
     if (!made || !p) return null;
     const input = { goal, years, savings, monthly, contributionGrowth: 0, inTodaysMoney: true, inflation };
     const after = plan(input, [net[level - 1]])[0];
-    const before = fee > 0 ? plan(input, [p])[0] : null; // same seed: the gap is the cost alone
+    const before = fee + tax > 0 ? plan(input, [p])[0] : null; // same seed: the gap is cost and tax alone
     return { ...after, gross: before };
-  }, [made, p, net, level, fee, goal, years, savings, monthly, inflation]);
+  }, [made, p, net, level, fee, tax, goal, years, savings, monthly, inflation]);
 
   const leverList = useMemo<Lever[]>(() => {
     if (!made || !p) return [];
     const input = { goal, years, savings, monthly, contributionGrowth: 0, inTodaysMoney: true, inflation };
     const list = levers(input, net, level - 1);
     if (fee > 0 && result) {
-      const half = plan(input, [netOfFee(p, fee / 2)])[0].base.probability;
+      const half = plan(input, [netOfFee(p, fee / 2, tax)])[0].base.probability;
       list.push({ id: "cheaper", probability: half, delta: (half - result.base.probability) * 100 });
     }
     return list.sort((a, b) => b.delta - a.delta);
-  }, [made, p, net, level, fee, result, goal, years, savings, monthly, inflation]);
+  }, [made, p, net, level, fee, tax, result, goal, years, savings, monthly, inflation]);
   const bad = scenarios.find((s) => s.id === "2022") ?? scenarios[scenarios.length - 1];
 
   function make(event: React.FormEvent) {
@@ -234,7 +252,7 @@ export function PlanReport({
             {x.monthly}
             <input inputMode="numeric" value={nf(monthly)} onChange={(e) => setMonthly(digits(e.target.value))} />
           </label>
-          <FeeChoice lang={lang} fees={fees} route={route} onRoute={setRoute} custom={custom} onCustom={setCustom} />
+          <FeeChoice lang={lang} fees={fees} route={route} onRoute={setRoute} custom={custom} onCustom={setCustom} taxOn={taxOn} onTax={setTaxOn} />
         </div>
         <button className="sv-btn sv-btn--primary">{x.make}</button>
       </form>
@@ -258,7 +276,14 @@ export function PlanReport({
               <h3 className="t-h3">{x.s1}</h3>
               <p>{x.s1text(p.name, pctText(p.expectedReturn, lang), pctText(p.volatility, lang))}</p>
               <p className="t-small text-muted">
-                {fee > 0 ? x.s1net(pctText(Math.round(fee * 100) / 100, lang), pctText(Math.round(net[level - 1].expectedReturn * 100) / 100, lang)) : x.s1gross}
+                {round2(fee) + round2(tax) > 0
+                  ? x.s1net(
+                      round2(fee) > 0 ? pctText(round2(fee), lang) : null,
+                      round2(tax) > 0 ? pctText(round2(tax), lang) : null,
+                      pctText(round2(net[level - 1].expectedReturn), lang),
+                    )
+                  : x.s1gross}
+                {taxOn && taxes && route === "funds" && round2(tax) === 0 ? ` ${x.fundTax}` : null}
               </p>
             </div>
             <div className="sv-panel space-y-3">

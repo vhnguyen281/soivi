@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 
 import { FeeChoice } from "@/components/FeeChoice";
-import { DEFAULT_CUSTOM_FEE, netOfFee, routeFee, type ClassFees, type FeeRoute } from "@/lib/fees";
+import { DEFAULT_CUSTOM_FEE, holdingOf, netOfFee, routeFee, type ClassFees, type FeeRoute } from "@/lib/fees";
+import { portfolioTax, yearlyTax, type TaxTable } from "@/lib/tax";
 
 import { vnd, vndShort, type Lang } from "@/lib/format";
 import {
@@ -53,8 +54,8 @@ const TEXT = {
     needed: `Cần góp/tháng để có ${Math.round(TARGET_PROBABILITY * 100)}% khả năng`,
     none: "đã đủ",
     picked: "gợi ý cho bạn",
-    expectedNet: "Lợi nhuận kỳ vọng/năm, sau chi phí",
-    note: "Kết quả mô phỏng 4.000 kịch bản thị trường cho mỗi danh mục, dựa trên giả định VNCMA, sau chi phí đầu tư bạn chọn và trước thuế. Mọi tính toán chạy trên máy của bạn; SoiVí không lưu các con số bạn nhập.",
+    expectedNet: "Lợi nhuận kỳ vọng/năm, sau chi phí và thuế",
+    note: "Kết quả mô phỏng 4.000 kịch bản thị trường cho mỗi danh mục, dựa trên giả định VNCMA, sau chi phí đầu tư bạn chọn và thuế thu nhập cá nhân nếu bạn chọn tính thuế. Mọi tính toán chạy trên máy của bạn; SoiVí không lưu các con số bạn nhập.",
   },
   en: {
     title: "How likely are you to reach your goal?",
@@ -89,8 +90,8 @@ const TEXT = {
     needed: `Monthly amount for a ${Math.round(TARGET_PROBABILITY * 100)}% chance`,
     none: "already met",
     picked: "suggested for you",
-    expectedNet: "Expected return a year, after costs",
-    note: "4,000 simulated market paths per portfolio on the VNCMA assumptions, after the investment costs you chose and before tax. Everything runs on your device; SoiVí stores nothing you type.",
+    expectedNet: "Expected return a year, after costs and tax",
+    note: "4,000 simulated market paths per portfolio on the VNCMA assumptions, after the investment costs you chose and, if you ticked it, personal income tax. Everything runs on your device; SoiVí stores nothing you type.",
   },
 };
 
@@ -126,19 +127,33 @@ export function GoalPlanner({
   portfolios: gross,
   inflation,
   fees,
+  taxes,
 }: {
   lang: Lang;
   portfolios: PlannerPortfolio[];
   inflation: number;
   fees: ClassFees | null;
+  taxes: TaxTable | null;
 }) {
   const x = TEXT[lang];
   const [route, setRoute] = useState<FeeRoute>(fees && (fees.bond !== null || fees.equity !== null) ? "funds" : "custom");
   const [custom, setCustom] = useState(DEFAULT_CUSTOM_FEE);
-  // Each portfolio net of its own yearly cost; everything below (chances, table, band) uses these.
-  const portfolios = useMemo(() => gross.map((p) => netOfFee(p, routeFee(route, p.weights, fees, custom))), [gross, route, fees, custom]);
+  const [taxOn, setTaxOn] = useState(taxes !== null);
   const [goal, setGoal] = useState("1000000000");
   const [years, setYears] = useState("10");
+  const horizon = Math.min(40, Math.max(1, Number(years || 1)));
+  // Each portfolio net of its own yearly cost and tax; everything below (chances, table, band) uses these.
+  const portfolios = useMemo(
+    () =>
+      gross.map((p) =>
+        netOfFee(
+          p,
+          routeFee(route, p.weights, fees, custom),
+          taxOn && taxes ? yearlyTax(portfolioTax(p.weights, taxes, holdingOf(route), horizon), horizon) : 0,
+        ),
+      ),
+    [gross, route, fees, custom, taxOn, taxes, horizon],
+  );
   const [savings, setSavings] = useState("100000000");
   const [monthly, setMonthly] = useState("5000000");
   const [growth, setGrowth] = useState("0");
@@ -198,7 +213,7 @@ export function GoalPlanner({
           {x.growth}
           <input inputMode="numeric" value={growth} onChange={(e) => setGrowth(digits(e.target.value, 2))} />
         </label>
-        <FeeChoice lang={lang} fees={fees} route={route} onRoute={setRoute} custom={custom} onCustom={setCustom} />
+        <FeeChoice lang={lang} fees={fees} route={route} onRoute={setRoute} custom={custom} onCustom={setCustom} taxOn={taxOn} onTax={setTaxOn} />
         <button type="submit" disabled={busy} className="sv-btn sv-btn--primary md:col-span-3">
           {busy ? x.busy : x.run}
         </button>

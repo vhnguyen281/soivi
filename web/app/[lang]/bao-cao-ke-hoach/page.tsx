@@ -8,6 +8,7 @@ import { getFundStats, getModelPortfolios, getStressScenarios, getVncma } from "
 import type { StressScenario } from "@/lib/checkup";
 import { satelliteOf } from "@/lib/classLinks";
 import { classFees } from "@/lib/fees";
+import { taxTable } from "@/lib/tax";
 import type { Lang } from "@/lib/format";
 import { scenarioShift } from "@/lib/goals";
 import { href, t } from "@/lib/i18n";
@@ -43,6 +44,7 @@ export default async function PlanReportPage({ params }: PageProps<"/[lang]/bao-
   const x = TEXT[lang];
   const [models, vncma, stress, funds] = await Promise.all([getModelPortfolios(), getVncma(), getStressScenarios(), getFundStats()]);
   const fees = funds ? classFees(funds.funds, funds.as_of) : null;
+  const taxes = vncma ? taxTable(vncma.classes) : null;
   const sat = models?.satellite ?? null;
   const portfolios: ReportPortfolio[] =
     models && vncma
@@ -86,7 +88,7 @@ export default async function PlanReportPage({ params }: PageProps<"/[lang]/bao-
         </p>
       </div>
       {portfolios.length ? (
-        <PlanReport lang={lang} portfolios={portfolios} scenarios={scenarios} inflation={Number(vncma?.macro.pi?.value ?? 4)} quarter={quarter} fees={fees} />
+        <PlanReport lang={lang} portfolios={portfolios} scenarios={scenarios} inflation={Number(vncma?.macro.pi?.value ?? 4)} quarter={quarter} fees={fees} taxes={taxes} />
       ) : (
         <p role="note" className="sv-note">
           <Icon name="info" />

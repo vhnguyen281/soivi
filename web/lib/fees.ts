@@ -85,7 +85,10 @@ export function netReturn(expectedReturn: number, fee: number): number {
   return ((1 + expectedReturn / 100) * (1 - fee / 100) - 1) * 100;
 }
 
-/** The same portfolio with its expected return net of a yearly cost. */
-export function netOfFee<T extends PortfolioInput>(p: T, fee: number): T {
-  return fee ? { ...p, expectedReturn: netReturn(p.expectedReturn, fee) } : p;
+/** The same portfolio with its expected return net of a yearly cost and, optionally, a yearly tax drag (pp). */
+export function netOfFee<T extends PortfolioInput>(p: T, fee: number, tax = 0): T {
+  return fee || tax ? { ...p, expectedReturn: netReturn(p.expectedReturn, fee) - tax } : p;
 }
+
+/** How the route holds the portfolio, for tax: through funds, or bought directly (own figure or no costs). */
+export const holdingOf = (route: FeeRoute) => (route === "funds" ? "funds" : "direct");

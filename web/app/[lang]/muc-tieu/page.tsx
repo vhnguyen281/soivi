@@ -6,6 +6,7 @@ import { GoalPlanner, type PlannerPortfolio } from "@/components/GoalPlanner";
 import { Icon } from "@/components/ui";
 import { getFundStats, getModelPortfolios, getVncma } from "@/lib/api";
 import { classFees } from "@/lib/fees";
+import { taxTable } from "@/lib/tax";
 import type { Lang } from "@/lib/format";
 import { scenarioShift } from "@/lib/goals";
 import { href, t } from "@/lib/i18n";
@@ -45,6 +46,7 @@ export default async function GoalPage({ params }: PageProps<"/[lang]/muc-tieu">
   const x = TEXT[lang];
   const [models, vncma, funds] = await Promise.all([getModelPortfolios(), getVncma(), getFundStats()]);
   const fees = funds ? classFees(funds.funds, funds.as_of) : null;
+  const taxes = vncma ? taxTable(vncma.classes) : null;
   const portfolios: PlannerPortfolio[] =
     models && vncma
       ? models.portfolios.map((p) => ({
@@ -71,7 +73,7 @@ export default async function GoalPage({ params }: PageProps<"/[lang]/muc-tieu">
         <Icon name="info" />
         <span>{portfolios.length ? x.disclaimer : x.none}</span>
       </p>
-      {portfolios.length ? <GoalPlanner lang={lang} portfolios={portfolios} inflation={inflation} fees={fees} /> : null}
+      {portfolios.length ? <GoalPlanner lang={lang} portfolios={portfolios} inflation={inflation} fees={fees} taxes={taxes} /> : null}
       <p className="flex flex-wrap gap-4">
         <Link href={href(lang, "/danh-muc-mau")}>{x.links[0]}</Link>
         <Link href={href(lang, "/gia-dinh-thi-truong")}>{x.links[1]}</Link>
